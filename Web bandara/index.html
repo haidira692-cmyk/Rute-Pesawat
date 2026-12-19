@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>KDI – Bandara Haluoleo | Direktori Rute</title>
+
+  <!-- Favicon & Tema Browser -->
+  <link rel="icon" type="image/jpeg" href="pesawat.jpeg" />
+  <link rel="apple-touch-icon" href="pesawat.jpeg" />
+  <meta name="theme-color" content="#0057c2" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              DEFAULT: '#0057c2',
+              hover: '#0046a0',
+              soft: '#e8f1fc'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #f4f7fb; color: #0f172a; }
+
+    .modal-backdrop {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .modal-backdrop.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      transform: translateY(14px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .modal-backdrop.show .modal-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(24px) scale(0.95); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(24px) scale(0.95); }
+    }
+    .toast-enter { animation: toastIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .toast-exit { animation: toastOut 0.2s ease forwards; }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .spin-icon { animation: spinSlow 0.8s linear infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M2 19h20M17.8 14.3L5.6 10.6 3.5 11.7l1.8 2.6 4.7 1.4-2.1 2.2 2 .6 3.4-2.3 5 1.5c1.1.3 2.2-.2 2.5-1.1.2-.9-.3-1.8-1.3-2.1L15 13l1.3-5.6-2-.6-3.4 4.8" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+              Bandara Haluoleo (KDI)
+            </h1>
+            <span id="dbBadge"
+              class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              Mode Demo
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+            Direktori Maskapai &amp; Status Rute Penerbangan – Kendari
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="refreshBtn" type="button" title="Muat Ulang Data"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-brand hover:border-brand/40 transition">
+          <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M4 4v5h5M20 20v-5h-5M5.6 15A7.5 7.5 0 0018.4 9M18.4 15A7.5 7.5 0 005.6 9" />
+          </svg>
+        </button>
+
+        <button id="openLoginBtn" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" />
+          </svg>
+          <span>Login Admin</span>
+        </button>
+
+        <a id="goAdminBtn" href="admin.html"
+          class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>Panel Admin</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
+
+    <!-- Panel Waktu & Hari Sekarang + Terakhir Update + Indikator Berangkat Berikutnya -->
+    <section class="rounded-2xl bg-gradient-to-r from-brand via-sky-600 to-blue-700 text-white p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-sky-100">Waktu Saat Ini (Bandara Haluoleo)</p>
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mt-0.5">
+              <span id="liveClockDay" class="text-sm sm:text-base font-bold">—</span>
+              <span class="hidden sm:inline text-sky-200">&bull;</span>
+              <span id="liveClockTime" class="text-lg sm:text-xl font-extrabold tabular-nums tracking-tight">--:--:-- WITA</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 md:text-right bg-white/15 rounded-xl px-3.5 py-2.5 border border-white/15">
+          <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0 md:order-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </div>
+          <div class="md:order-1">
+            <p class="text-[10.5px] uppercase tracking-wider font-semibold text-sky-100">Terakhir Diperbarui</p>
+            <p id="lastUpdatedText" class="text-xs sm:text-sm font-bold leading-snug mt-0.5">Memuat waktu...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strip Indikator Berangkat Berikutnya (WITA) -->
+      <div id="nextDepartureStrip" class="hidden mt-4 pt-3.5 border-t border-white/15"></div>
+    </section>
+
+    <!-- Statistik Penerbangan (Layanan per Nomor/Maskapai) -->
+    <section id="statsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></section>
+
+    <!-- Ringkasan Unik (Destinasi & Maskapai Aktif via Set) -->
+    <section id="uniqueStatsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></section>
+
+    <!-- Toolbar Pencarian, Urutkan, Mode Grup/Datar, Filter Status & Maskapai -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input id="searchInput" type="search"
+            placeholder="Cari rute (UPG, DPS), maskapai (Lion Air), atau no. penerbangan (JT-991)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
+          <select id="sortSelect"
+            class="sm:w-56 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm font-medium text-slate-700 transition">
+            <option value="default">Urutkan: Status &amp; Prioritas</option>
+            <option value="time">Waktu Keberangkatan</option>
+            <option value="updated">Terakhir Diperbarui</option>
+            <option value="airline">Maskapai (A–Z)</option>
+            <option value="destination">Tujuan (A–Z)</option>
+          </select>
+
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs font-bold">
+            <button id="viewGroupedBtn" type="button"
+              class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-white text-brand shadow-sm transition">
+              Grup Rute
+            </button>
+            <button id="viewFlatBtn" type="button"
+              class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
+              Semua Kartu
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400 w-16">Status</span>
+        <div id="statusChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 flex-1"></div>
+      </div>
+
+      <div id="airlineFilterRow" class="hidden flex items-center gap-2">
+        <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400 w-16">Maskapai</span>
+        <div id="airlineChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 flex-1"></div>
+      </div>
+
+      <div id="activeFilterSummary" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"></div>
+    </section>
+
+    <!-- Loading Skeleton -->
+    <div id="loadingSkeleton" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-4 animate-pulse">
+        <div class="aspect-[16/9] rounded-xl bg-slate-200"></div>
+        <div class="h-6 w-1/3 bg-slate-200 rounded-md"></div>
+        <div class="space-y-2.5"><div class="h-4 w-3/4 bg-slate-200 rounded"></div><div class="h-4 w-2/3 bg-slate-200 rounded"></div></div>
+        <div class="h-10 w-full bg-slate-200 rounded-xl"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-4 animate-pulse hidden md:block">
+        <div class="aspect-[16/9] rounded-xl bg-slate-200"></div>
+        <div class="h-6 w-1/3 bg-slate-200 rounded-md"></div>
+        <div class="space-y-2.5"><div class="h-4 w-3/4 bg-slate-200 rounded"></div><div class="h-4 w-2/3 bg-slate-200 rounded"></div></div>
+        <div class="h-10 w-full bg-slate-200 rounded-xl"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-4 animate-pulse hidden lg:block">
+        <div class="aspect-[16/9] rounded-xl bg-slate-200"></div>
+        <div class="h-6 w-1/3 bg-slate-200 rounded-md"></div>
+        <div class="space-y-2.5"><div class="h-4 w-3/4 bg-slate-200 rounded"></div><div class="h-4 w-2/3 bg-slate-200 rounded"></div></div>
+        <div class="h-10 w-full bg-slate-200 rounded-xl"></div>
+      </div>
+    </div>
+
+    <!-- Container Daftar Rute / Kartu -->
+    <section id="cardsContainer" class="space-y-6"></section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200/80 p-10 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Tidak ada penerbangan ditemukan</h3>
+      <p class="text-sm text-slate-500 mt-1">Coba ubah kata kunci pencarian, status, atau filter maskapai lainnya.</p>
+      <button id="resetFilterBtn" type="button"
+        class="mt-4 px-4 py-2 rounded-xl bg-brand-soft text-brand hover:bg-blue-100 text-sm font-semibold transition">
+        Tampilkan Semua Penerbangan
+      </button>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-slate-200/80 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>&copy; <span id="yearNow"></span> Direktori Penerbangan Bandara Haluoleo (KDI) – Kendari.</p>
+      <p id="lastSyncText">Belum disinkronkan</p>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL: LOGIN ADMIN ================= -->
+  <div id="loginModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-panel w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+      <div class="px-6 pt-6 pb-4 flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-brand-soft text-brand flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="loginModalTitle" class="text-lg font-extrabold text-slate-900">Panel Login Admin</h2>
+            <p class="text-xs text-slate-500">Masuk untuk menuju dashboard kelola rute</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="loginModal" aria-label="Tutup"
+          class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="loginForm" class="px-6 pb-6 space-y-4">
+        <div id="loginError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
+
+        <div>
+          <label for="loginUsername" class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
+          <input id="loginUsername" type="text" required autocomplete="username" placeholder="Masukkan username"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan password"
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+            <button id="togglePassBtn" type="button" tabindex="-1"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition">
+              <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="demoCredHint" class="hidden rounded-xl bg-sky-50 border border-sky-200/80 px-3.5 py-2.5 text-xs text-sky-800">
+          Mode Demo aktif. Gunakan <span class="font-bold">admin</span> / <span class="font-bold">haluoleo2026</span> untuk masuk ke <code>admin.html</code>.
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" data-close-modal="loginModal"
+            class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+            Batal
+          </button>
+          <button id="loginSubmitBtn" type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
+            <span>Masuk ke Admin</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DETAIL RUTE ================= -->
+  <div id="detailModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="modal-panel w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+      <div class="relative aspect-[16/9] bg-slate-100">
+        <img id="detailImg" src="" alt="Pesawat" class="w-full h-full object-cover" />
+        <button type="button" data-close-modal="detailModal" aria-label="Tutup"
+          class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <span id="detailBadge" class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide shadow-sm"></span>
+      </div>
+      <div id="detailBody" class="p-6 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    /**
+     * KONFIGURASI BACKEND GOOGLE APPS SCRIPT
+     * Tempel URL Web App yang SAMA di index.html dan admin.html.
+     * Kosongkan ('') untuk menjalankan Mode Demo lokal.
+     */
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwJzKQjSgf2pg3tY_IV6xroE8mnXoOKT-JF18Qcij8K1SWHs3lzyQAlJoj6QF1PBXYc/exec';
+
+    const IS_DEMO = !APPS_SCRIPT_URL.trim();
+    const TIMEZONE = 'Asia/Makassar'; // WITA - Bandara Haluoleo (Kendari)
+    const STORAGE_ROUTES_KEY = 'haluoleo_demo_routes_v1';
+    const STORAGE_META_KEY = 'haluoleo_demo_meta_v1';
+    const STORAGE_AUTH_KEY = 'haluoleo_auth_session_v1';
+    const URGENT_DEPARTURE_MINUTES = 90;
+    const WEEKDAYS_ID = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
+
+    const DEFAULT_DEMO_ROUTES = [
+      {
+        id: 'RT-SEED01',
+        origin: 'KDI',
+        destination: 'UPG',
+        via: '',
+        airline: 'Lion Air',
+        flight: 'JT-991',
+        days: 'Setiap Hari',
+        time: '07:00 WITA',
+        status: 'Aktif',
+        statusNote: '',
+        nexttrip: 'CGK',
+        image: 'images/lion-air.jpg',
+        checkin: 'https://www.bookcabin.com/',
+        updatedAt: '2026-12-19T14:30:00.000Z'
+      },
+      {
+        id: 'RT-SEED02',
+        origin: 'KDI',
+        destination: 'UPG',
+        via: '',
+        airline: 'Super Air Jet',
+        flight: 'IU-589',
+        days: 'Setiap Hari',
+        time: '07:15 WITA',
+        status: 'Tutup',
+        statusNote: '14 September 2024',
+        nexttrip: '',
+        image: 'images/super-air-jet.jpg',
+        checkin: '',
+        updatedAt: '2026-12-18T08:00:00.000Z'
+      },
+      {
+        id: 'RT-SEED03',
+        origin: 'KDI',
+        destination: 'DPS',
+        via: 'WNI',
+        airline: 'TransNusa',
+        flight: '-',
+        days: 'Kamis & Minggu',
+        time: '15:55 WITA',
+        status: 'Rute Mendatang',
+        statusNote: '7 Januari 2027',
+        nexttrip: '',
+        image: 'images/transnusa.jpg',
+        checkin: 'https://www.transnusa.co.id/',
+        updatedAt: '2026-12-19T16:15:00.000Z'
+      },
+      {
+        id: 'RT-SEED04',
+        origin: 'KDI',
+        destination: 'CGK',
+        via: '',
+        airline: 'Contoh Maskapai',
+        flight: 'XX-100',
+        days: 'Senin, Rabu, Jumat',
+        time: '10:30 WITA',
+        status: 'Tutup Sementara',
+        statusNote: 'Evaluasi jadwal musiman (data contoh)',
+        nexttrip: '',
+        image: '',
+        checkin: '',
+        updatedAt: '2026-12-17T03:45:00.000Z'
+      }
+    ];
+
+    const STATUS_CONFIG = {
+      'Aktif': { badge: 'AKTIF', pillClass: 'bg-emerald-100 text-emerald-700', chipActive: 'bg-emerald-600 text-white border-emerald-600', priority: 1 },
+      'Aktif Kembali': { badge: 'AKTIF KEMBALI', pillClass: 'bg-teal-100 text-teal-700', chipActive: 'bg-teal-600 text-white border-teal-600', priority: 2 },
+      'Rute Mendatang': { badge: 'RUTE MENDATANG', pillClass: 'bg-sky-100 text-sky-700', chipActive: 'bg-sky-600 text-white border-sky-600', priority: 3 },
+      'Musiman': { badge: 'MUSIMAN', pillClass: 'bg-violet-100 text-violet-700', chipActive: 'bg-violet-600 text-white border-violet-600', priority: 4 },
+      'Dialihkan': { badge: 'DIALIHKAN', pillClass: 'bg-orange-100 text-orange-700', chipActive: 'bg-orange-600 text-white border-orange-600', priority: 5 },
+      'Ditunda': { badge: 'DITUNDA', pillClass: 'bg-yellow-100 text-yellow-800', chipActive: 'bg-yellow-600 text-white border-yellow-600', priority: 6 },
+      'Tutup Sementara': { badge: 'TUTUP SEMENTARA', pillClass: 'bg-amber-100 text-amber-800', chipActive: 'bg-amber-600 text-white border-amber-600', priority: 7 },
+      'Tutup': { badge: 'DITUTUP', pillClass: 'bg-rose-100 text-rose-700', chipActive: 'bg-rose-600 text-white border-rose-600', priority: 8 }
+    };
+
+    const STATUS_LIST = Object.keys(STATUS_CONFIG);
+
+    const state = {
+      routes: [],
+      lastUpdated: '',
+      clockOffsetMs: 0,
+      todayName: '',
+      lastClockMin: -1,
+      lastDepartureSnapshotKey: '',
+      filterStatus: 'Semua',
+      filterAirline: 'Semua',
+      search: '',
+      sortBy: 'default',
+      viewMode: 'grouped' // 'grouped' | 'flat'
+    };
+
+    /* =========================
+     * UTILITAS WAKTU & JADWAL (WITA)
+     * ========================= */
+
+    function getServerAlignedNow() {
+      return new Date(Date.now() + state.clockOffsetMs);
+    }
+
+    function getWitaWeekday(dateObj) {
+      return new Intl.DateTimeFormat('id-ID', { timeZone: TIMEZONE, weekday: 'long' }).format(dateObj);
+    }
+
+    function getWitaNowMinutes(dateObj = getServerAlignedNow()) {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(dateObj);
+      const h = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10) % 24;
+      const m = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
+      return h * 60 + m;
+    }
+
+    function parseTimeMinutes(timeStr) {
+      const m = String(timeStr || '').match(/(\d{1,2})[:.](\d{2})/);
+      if (!m) return 9999;
+      const h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      if (h < 0 || h > 23 || min < 0 || min > 59) return 9999;
+      return h * 60 + min;
+    }
+
+    function formatCountdown(diffMin) {
+      if (diffMin <= 0) return 'Berangkat sekarang';
+      if (diffMin < 60) return `dalam ${diffMin} mnt`;
+      const h = Math.floor(diffMin / 60);
+      const m = diffMin % 60;
+      return m > 0 ? `dalam ${h} jam ${m} mnt` : `dalam ${h} jam`;
+    }
+
+    function isActiveService(route) {
+      return route.status === 'Aktif' || route.status === 'Aktif Kembali';
+    }
+
+    function operatesOnWeekday(route, targetDayLower) {
+      if (!isActiveService(route)) return false;
+      const days = String(route.days || '').toLowerCase().replace(/jum['’]at/g, 'jumat');
+      const day = String(targetDayLower || '').toLowerCase().replace(/jum['’]at/g, 'jumat');
+      if (!day) return false;
+      if (days.includes('setiap hari') || days.includes('daily')) return true;
+      if (days.includes(day)) return true;
+
+      // Dukung rentang hari seperti "Senin - Jumat" atau "Jumat s/d Minggu"
+      const targetIdx = WEEKDAYS_ID.indexOf(day);
+      if (targetIdx === -1) return false;
+      const rangeRe = /(minggu|senin|selasa|rabu|kamis|jumat|sabtu)\s*(?:-|–|—|s\/d|sd|sampai|hingga)\s*(minggu|senin|selasa|rabu|kamis|jumat|sabtu)/g;
+      let match;
+      while ((match = rangeRe.exec(days)) !== null) {
+        const startIdx = WEEKDAYS_ID.indexOf(match[1]);
+        const endIdx = WEEKDAYS_ID.indexOf(match[2]);
+        if (startIdx <= endIdx) {
+          if (targetIdx >= startIdx && targetIdx <= endIdx) return true;
+        } else {
+          if (targetIdx >= startIdx || targetIdx <= endIdx) return true;
+        }
+      }
+      return false;
+    }
+
+    function operatesToday(route) {
+      const today = (state.todayName || getWitaWeekday(getServerAlignedNow()).toLowerCase());
+      return operatesOnWeekday(route, today);
+    }
+
+    function computeDepartureContext(routes) {
+      const now = getServerAlignedNow();
+      const nowMin = getWitaNowMinutes(now);
+      const todayName = getWitaWeekday(now).toLowerCase();
+      const tomorrowName = getWitaWeekday(new Date(now.getTime() + 86400000)).toLowerCase();
+
+      const todayFlights = [];
+      const doneIds = new Set();
+
+      routes.forEach(r => {
+        if (!operatesOnWeekday(r, todayName)) return;
+        const depMin = parseTimeMinutes(r.time);
+        if (depMin === 9999) return;
+        todayFlights.push({ route: r, depMin });
+        if (depMin < nowMin) doneIds.add(r.id);
+      });
+
+      todayFlights.sort((a, b) => a.depMin - b.depMin);
+      const upcoming = todayFlights.filter(item => item.depMin >= nowMin);
+      const nextMin = upcoming.length ? upcoming[0].depMin : null;
+      const nextFlights = nextMin !== null ? upcoming.filter(item => item.depMin === nextMin) : [];
+      const nextIds = new Set(nextFlights.map(item => item.route.id));
+
+      let tomorrowFirst = null;
+      if (!nextFlights.length) {
+        const tomorrowFlights = [];
+        routes.forEach(r => {
+          if (!operatesOnWeekday(r, tomorrowName)) return;
+          const depMin = parseTimeMinutes(r.time);
+          if (depMin === 9999) return;
+          tomorrowFlights.push({ route: r, depMin });
+        });
+        tomorrowFlights.sort((a, b) => a.depMin - b.depMin);
+        if (tomorrowFlights.length) tomorrowFirst = tomorrowFlights[0];
+      }
+
+      const isUrgent = nextMin !== null && (nextMin - nowMin) <= URGENT_DEPARTURE_MINUTES;
+      const isNow = nextMin !== null && (nextMin - nowMin) === 0;
+      const snapshotKey = [
+        todayName,
+        nextMin === null ? 'none' : nextMin,
+        isUrgent ? 'u' : 'n',
+        isNow ? '0' : '1',
+        Array.from(nextIds).sort().join(','),
+        Array.from(doneIds).sort().join(',')
+      ].join('|');
+
+      return {
+        nowMin,
+        todayName,
+        tomorrowName,
+        nextMin,
+        nextFlights,
+        nextIds,
+        doneIds,
+        totalTodayWithTime: todayFlights.length,
+        tomorrowFirst,
+        snapshotKey
+      };
+    }
+
+    function updateLiveCountdowns(nowMin) {
+      document.querySelectorAll('[data-dep-min]').forEach(el => {
+        const depMin = parseInt(el.dataset.depMin, 10);
+        if (isNaN(depMin)) return;
+        const diff = depMin - nowMin;
+        const mode = el.dataset.depMode;
+        if (mode === 'badge') {
+          el.textContent = diff <= 0 ? '' : `• ${formatCountdown(diff)}`;
+        } else {
+          el.textContent = formatCountdown(diff);
+        }
+      });
+    }
+
+    function updateLiveClock() {
+      const now = getServerAlignedNow();
+      document.getElementById('liveClockDay').textContent = new Intl.DateTimeFormat('id-ID', {
+        timeZone: TIMEZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }).format(now);
+
+      const timeStr = new Intl.DateTimeFormat('id-ID', {
+        timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).format(now).replace(/\./g, ':');
+      document.getElementById('liveClockTime').textContent = `${timeStr} WITA`;
+
+      const currentDayName = getWitaWeekday(now).toLowerCase();
+      const nowMin = getWitaNowMinutes(now);
+      const dayChanged = Boolean(state.todayName && state.todayName !== currentDayName);
+      const minuteChanged = nowMin !== state.lastClockMin;
+
+      state.todayName = currentDayName;
+
+      if (state.routes.length && (dayChanged || minuteChanged)) {
+        state.lastClockMin = nowMin;
+        const depCtx = computeDepartureContext(state.routes);
+        if (dayChanged || depCtx.snapshotKey !== state.lastDepartureSnapshotKey) {
+          state.lastDepartureSnapshotKey = depCtx.snapshotKey;
+          renderNextDepartureStrip(depCtx);
+          if (dayChanged) {
+            renderStats();
+            renderFilterChips();
+          }
+          renderRoutes(depCtx);
+        } else {
+          updateLiveCountdowns(depCtx.nowMin);
+        }
+        renderLastUpdatedBanner();
+      } else if (!state.lastClockMin || dayChanged) {
+        state.lastClockMin = nowMin;
+        renderLastUpdatedBanner();
+      }
+    }
+
+    function formatWitaDateTime(isoStr, shortMonth = true) {
+      if (!isoStr) return '';
+      const ms = Date.parse(isoStr);
+      if (isNaN(ms)) return '';
+      const d = new Date(ms);
+      const datePart = new Intl.DateTimeFormat('id-ID', {
+        timeZone: TIMEZONE, day: 'numeric', month: shortMonth ? 'short' : 'long', year: 'numeric'
+      }).format(d);
+      const timePart = new Intl.DateTimeFormat('id-ID', {
+        timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(d).replace(/\./g, ':');
+      return `${datePart}, ${timePart} WITA`;
+    }
+
+    function formatRelativeTime(isoStr) {
+      const ms = Date.parse(isoStr || '');
+      if (isNaN(ms)) return '';
+      const diffSec = Math.floor((getServerAlignedNow().getTime() - ms) / 1000);
+      if (diffSec < 60) return 'Baru saja';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} menit lalu`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} jam lalu`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 7) return `${diffDay} hari lalu`;
+      return '';
+    }
+
+    function renderLastUpdatedBanner() {
+      const el = document.getElementById('lastUpdatedText');
+      if (!state.lastUpdated) {
+        el.textContent = 'Belum ada riwayat pembaruan';
+        return;
+      }
+      const formatted = formatWitaDateTime(state.lastUpdated, true);
+      const rel = formatRelativeTime(state.lastUpdated);
+      el.textContent = rel ? `${formatted} (${rel})` : formatted;
+    }
+
+    function renderNextDepartureStrip(depCtx) {
+      const strip = document.getElementById('nextDepartureStrip');
+      if (!state.routes.length) {
+        strip.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+      }
+
+      if (depCtx.nextFlights.length) {
+        const first = depCtx.nextFlights[0].route;
+        const extra = depCtx.nextFlights.length - 1;
+        const diff = depCtx.nextMin - depCtx.nowMin;
+        const isUrgent = diff <= URGENT_DEPARTURE_MINUTES;
+        const title = diff <= 0
+          ? 'Berangkat Sekarang'
+          : (isUrgent ? 'Segera Berangkat' : 'Berangkat Berikutnya');
+        const dotClass = isUrgent ? 'bg-amber-300' : 'bg-emerald-300';
+        const pillClass = isUrgent ? 'bg-amber-400 text-slate-950' : 'bg-white text-brand';
+        const routeText = `${first.origin} – ${first.destination}${first.via ? ' via ' + first.via : ''}`;
+
+        strip.classList.remove('hidden');
+        strip.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="flex items-start sm:items-center gap-2.5 flex-wrap text-xs sm:text-sm">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wide shrink-0">
+                <span class="w-2 h-2 rounded-full ${dotClass} animate-pulse"></span>
+                ${escapeHtml(title)}
+              </span>
+              <span class="font-extrabold">${escapeHtml(routeText)}</span>
+              <span class="text-sky-100">${escapeHtml(first.airline)} (${escapeHtml(first.flight)}) &bull; <strong class="text-white">${escapeHtml(first.time)}</strong></span>
+              ${extra > 0 ? `<span class="text-[11px] text-sky-100 font-semibold">(+${extra} lainnya jam sama)</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span data-dep-min="${depCtx.nextMin}" data-dep-mode="banner"
+                class="px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums ${pillClass}">
+                ${escapeHtml(formatCountdown(diff))}
+              </span>
+              <button type="button" data-next-detail-id="${escapeHtml(first.id)}"
+                class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-bold transition">
+                Lihat Detail
+              </button>
+            </div>
+          </div>`;
+
+        strip.querySelector('[data-next-detail-id]')?.addEventListener('click', () => {
+          openDetailModal(first.id);
+        });
+        return;
+      }
+
+      if (depCtx.totalTodayWithTime > 0 || depCtx.tomorrowFirst) {
+        const tf = depCtx.tomorrowFirst ? depCtx.tomorrowFirst.route : null;
+        const statusText = depCtx.totalTodayWithTime > 0
+          ? `Seluruh jadwal hari ini telah selesai (${depCtx.totalTodayWithTime} penerbangan).`
+          : 'Tidak ada jadwal penerbangan aktif hari ini.';
+        const tomorrowHtml = tf
+          ? `<span class="text-sky-100">Besok paling awal: <strong class="text-white">${escapeHtml(tf.origin)} – ${escapeHtml(tf.destination)}</strong> • ${escapeHtml(tf.airline)} (${escapeHtml(tf.flight)}) • <strong class="text-white">${escapeHtml(tf.time)}</strong></span>`
+          : '';
+
+        strip.classList.remove('hidden');
+        strip.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span class="font-bold text-white">${escapeHtml(statusText)}</span>
+              ${tomorrowHtml}
+            </div>
+            ${tf ? `<button type="button" data-next-detail-id="${escapeHtml(tf.id)}"
+              class="self-start sm:self-auto px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-bold transition shrink-0">
+              Lihat Jadwal Besok
+            </button>` : ''}
+          </div>`;
+
+        if (tf) {
+          strip.querySelector('[data-next-detail-id]')?.addEventListener('click', () => {
+            openDetailModal(tf.id);
+          });
+        }
+        return;
+      }
+
+      strip.classList.add('hidden');
+      strip.innerHTML = '';
+    }
+
+    /* =========================
+     * UTILITAS UMUM & KEAMANAN
+     * ========================= */
+
+    function escapeHtml(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      const s = String(url || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function safeImgPath(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^[a-zA-Z0-9_\-./]+$/.test(s) && !s.includes('..')) return s;
+      return '';
+    }
+
+    function getStatusCfg(status) {
+      return STATUS_CONFIG[status] || {
+        badge: String(status || 'INFO').toUpperCase(),
+        pillClass: 'bg-slate-100 text-slate-700',
+        chipActive: 'bg-slate-700 text-white border-slate-700',
+        priority: 9
+      };
+    }
+
+    function createPlaneFallbackUri(airline, routeText) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b4f9c"/>
+              <stop offset="55%" stop-color="#1e75d6"/>
+              <stop offset="100%" stop-color="#7ec4fa"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="360" fill="url(#sky)"/>
+          <circle cx="520" cy="80" r="95" fill="white" fill-opacity="0.09"/>
+          <circle cx="110" cy="300" r="130" fill="white" fill-opacity="0.07"/>
+          <g transform="translate(320,165) rotate(-10)" fill="white" fill-opacity="0.92">
+            <path d="M-95,12 L92,-6 C112,-7 122,2 108,10 L-75,26 Z"/>
+            <path d="M-15,0 L-58,-48 L-34,-50 L28,-2 Z"/>
+            <path d="M-6,18 L-44,54 L-22,52 L24,14 Z"/>
+            <path d="M-82,12 L-106,-20 L-90,-22 L-62,10 Z"/>
+          </g>
+          <text x="36" y="302" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="white">${escapeHtml(airline || 'Maskapai')}</text>
+          <text x="36" y="330" font-family="Arial,sans-serif" font-size="14" font-weight="600" fill="#dbeafe">Bandara Haluoleo • ${escapeHtml(routeText || 'KDI')}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+    }
+
+    function handleImgError(img) {
+      if (img.dataset.fallbackDone === '1') return;
+      img.dataset.fallbackDone = '1';
+      img.src = createPlaneFallbackUri(img.dataset.airline, img.dataset.route);
+    }
+
+    function setBtnLoading(btn, isLoading, loadingText, defaultText) {
+      btn.disabled = isLoading;
+      btn.classList.toggle('opacity-75', isLoading);
+      btn.classList.toggle('cursor-not-allowed', isLoading);
+      btn.innerHTML = isLoading
+        ? `<svg class="w-4 h-4 spin-icon" fill="none" viewBox="0 0 24 24">
+             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+             <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+           </svg><span>${escapeHtml(loadingText)}</span>`
+        : `<span>${escapeHtml(defaultText)}</span>`;
+    }
+
+    /* =========================
+     * TOAST & MODAL
+     * ========================= */
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const icons = {
+        success: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>',
+        error: '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>',
+        warning: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>',
+        info: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto toast-enter flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">${icons[type] || icons.info}</svg>
+        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+        <button type="button" class="opacity-75 hover:opacity-100 text-base leading-none pl-1">&times;</button>
+      `;
+      const remove = () => {
+        if (!toast.parentNode) return;
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-exit');
+        setTimeout(() => toast.remove(), 220);
+      };
+      toast.querySelector('button').addEventListener('click', remove);
+      container.appendChild(toast);
+      setTimeout(remove, 3600);
+    }
+
+    function openModal(id) {
+      document.getElementById(id)?.classList.add('show');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('show');
+      if (!document.querySelectorAll('.modal-backdrop.show').length) {
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => { if (e.target === bd) closeModal(bd.id); });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const opened = Array.from(document.querySelectorAll('.modal-backdrop.show'));
+        if (opened.length) closeModal(opened[opened.length - 1].id);
+      }
+    });
+
+    /* =========================
+     * DATA & API
+     * ========================= */
+
+    function getDemoRoutes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ROUTES_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_ROUTES_KEY, JSON.stringify(DEFAULT_DEMO_ROUTES));
+          return [...DEFAULT_DEMO_ROUTES];
+        }
+        return JSON.parse(raw);
+      } catch (_) {
+        return [...DEFAULT_DEMO_ROUTES];
+      }
+    }
+
+    function getDemoLastUpdated(routes) {
+      let latestMs = 0;
+      let latestIso = '';
+      try {
+        const meta = JSON.parse(localStorage.getItem(STORAGE_META_KEY) || '{}');
+        if (meta.lastUpdated) {
+          const ms = Date.parse(meta.lastUpdated);
+          if (!isNaN(ms)) { latestMs = ms; latestIso = meta.lastUpdated; }
+        }
+      } catch (_) {}
+      routes.forEach(r => {
+        const ms = Date.parse(r.updatedAt || '');
+        if (!isNaN(ms) && ms > latestMs) { latestMs = ms; latestIso = r.updatedAt; }
+      });
+      return latestIso;
+    }
+
+    async function apiGetRoutes() {
+      if (IS_DEMO) {
+        const data = getDemoRoutes();
+        return { ok: true, data, lastUpdated: getDemoLastUpdated(data), serverTime: new Date().toISOString() };
+      }
+      const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+      const res = await fetch(`${APPS_SCRIPT_URL}${sep}action=list&_t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+      return res.json();
+    }
+
+    async function apiLogin(username, password) {
+      if (IS_DEMO) {
+        if (username.toLowerCase() === 'admin' && password === 'haluoleo2026') {
+          return {
+            ok: true,
+            token: 'demo-token-' + Date.now(),
+            user: { username: 'admin', role: 'admin', displayName: 'Admin Haluoleo (Demo)' },
+            expiresAt: new Date(Date.now() + 12 * 3600 * 1000).toISOString()
+          };
+        }
+        return { ok: false, message: 'Username atau password salah. (Demo: admin / haluoleo2026)' };
+      }
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'login', username, password })
+      });
+      return res.json();
+    }
+
+    function checkExistingSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_AUTH_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        const mode = IS_DEMO ? 'demo' : 'live';
+        if (saved.mode !== mode || !saved.token || Date.parse(saved.expiresAt) < Date.now()) {
+          localStorage.removeItem(STORAGE_AUTH_KEY);
+          return false;
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function updateHeaderAuthButtons() {
+      const hasSession = checkExistingSession();
+      document.getElementById('openLoginBtn').classList.toggle('hidden', hasSession);
+      document.getElementById('goAdminBtn').classList.toggle('hidden', !hasSession);
+      document.getElementById('goAdminBtn').classList.toggle('inline-flex', hasSession);
+    }
+
+    function updateDbBadge() {
+      const badge = document.getElementById('dbBadge');
+      badge.className = !IS_DEMO
+        ? 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+        : 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70';
+      badge.innerHTML = !IS_DEMO
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Live Google Sheets'
+        : '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Mode Demo';
+      document.getElementById('demoCredHint').classList.toggle('hidden', !IS_DEMO);
+    }
+
+    /* =========================
+     * LOAD & RENDER
+     * ========================= */
+
+    async function loadRoutes(showFeedback = false) {
+      const icon = document.getElementById('refreshIcon');
+      const skeleton = document.getElementById('loadingSkeleton');
+      icon.classList.add('spin-icon');
+
+      if (!state.routes.length) {
+        skeleton.classList.remove('hidden');
+        document.getElementById('cardsContainer').classList.add('hidden');
+      }
+
+      try {
+        const res = await apiGetRoutes();
+        if (!res.ok) throw new Error(res.message || 'Gagal memuat data.');
+
+        if (res.serverTime) {
+          const srvMs = Date.parse(res.serverTime);
+          if (!isNaN(srvMs)) state.clockOffsetMs = srvMs - Date.now();
+        }
+
+        state.routes = Array.isArray(res.data) ? res.data : [];
+        state.lastUpdated = res.lastUpdated || getDemoLastUpdated(state.routes);
+
+        // Pastikan filter maskapai tetap valid setelah reload
+        if (state.filterAirline !== 'Semua') {
+          const exists = state.routes.some(r => String(r.airline || '').trim().toLowerCase() === state.filterAirline);
+          if (!exists) state.filterAirline = 'Semua';
+        }
+
+        const syncTime = new Intl.DateTimeFormat('id-ID', {
+          timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).format(getServerAlignedNow()).replace(/\./g, ':');
+
+        document.getElementById('lastSyncText').textContent = IS_DEMO
+          ? `Mode Demo lokal • Dicek pukul ${syncTime} WITA`
+          : `Tersinkron Google Sheets • Dicek pukul ${syncTime} WITA`;
+
+        if (showFeedback) showToast('Jadwal penerbangan berhasil diperbarui.', 'success');
+      } catch (err) {
+        showToast('Gagal mengambil data: ' + err.message, 'error');
+      } finally {
+        icon.classList.remove('spin-icon');
+        skeleton.classList.add('hidden');
+        document.getElementById('cardsContainer').classList.remove('hidden');
+
+        const depCtx = computeDepartureContext(state.routes);
+        state.lastClockMin = depCtx.nowMin;
+        state.lastDepartureSnapshotKey = depCtx.snapshotKey;
+
+        renderLastUpdatedBanner();
+        renderNextDepartureStrip(depCtx);
+        renderStats();
+        renderUniqueStats();
+        renderFilterChips();
+        renderAirlineChips();
+        renderRoutes(depCtx);
+      }
+    }
+
+    function getFilteredRoutes() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.routes.filter(r => {
+        if (state.filterStatus === 'Hari Ini') {
+          if (!operatesToday(r)) return false;
+        } else if (state.filterStatus !== 'Semua' && r.status !== state.filterStatus) {
+          return false;
+        }
+        if (state.filterAirline !== 'Semua') {
+          if (String(r.airline || '').trim().toLowerCase() !== state.filterAirline) return false;
+        }
+        if (!q) return true;
+        const hay = `${r.origin} ${r.destination} ${r.via} ${r.airline} ${r.flight} ${r.days} ${r.nexttrip} ${r.status} ${r.statusNote}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      return filtered.sort((a, b) => {
+        if (state.sortBy === 'time') return parseTimeMinutes(a.time) - parseTimeMinutes(b.time);
+        if (state.sortBy === 'updated') return (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0);
+        if (state.sortBy === 'airline') return String(a.airline || '').localeCompare(String(b.airline || ''), 'id');
+        if (state.sortBy === 'destination') return String(a.destination || '').localeCompare(String(b.destination || ''), 'id');
+        const pa = getStatusCfg(a.status).priority;
+        const pb = getStatusCfg(b.status).priority;
+        if (pa !== pb) return pa - pb;
+        return parseTimeMinutes(a.time) - parseTimeMinutes(b.time);
+      });
+    }
+
+    function renderStats() {
+      const counts = state.routes.reduce((acc, r) => { acc[r.status] = (acc[r.status] || 0) + 1; return acc; }, {});
+      const todayCount = state.routes.filter(operatesToday).length;
+
+      const cards = [
+        { label: 'Total Penerbangan', filter: 'Semua', value: state.routes.length, tone: 'text-slate-900', dot: 'bg-slate-400' },
+        { label: 'Jadwal Hari Ini', filter: 'Hari Ini', value: todayCount, tone: 'text-brand', dot: 'bg-brand' },
+        { label: 'Penerbangan Aktif', filter: 'Aktif', value: counts['Aktif'] || 0, tone: 'text-emerald-700', dot: 'bg-emerald-500' },
+        { label: 'Rute Mendatang', filter: 'Rute Mendatang', value: counts['Rute Mendatang'] || 0, tone: 'text-sky-700', dot: 'bg-sky-500' },
+        { label: 'Tutup Sementara', filter: 'Tutup Sementara', value: counts['Tutup Sementara'] || 0, tone: 'text-amber-700', dot: 'bg-amber-500' },
+        { label: 'Penerbangan Ditutup', filter: 'Tutup', value: counts['Tutup'] || 0, tone: 'text-rose-700', dot: 'bg-rose-500' }
+      ];
+
+      document.getElementById('statsGrid').innerHTML = cards.map(c => {
+        const activeRing = state.filterStatus === c.filter ? 'ring-2 ring-brand border-brand' : 'border-slate-200/80 hover:border-slate-300';
+        return `
+          <button type="button" data-stat-filter="${escapeHtml(c.filter)}"
+            class="bg-white rounded-2xl border ${activeRing} p-3.5 text-left shadow-sm transition">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+              <span class="w-2 h-2 rounded-full shrink-0 ${c.dot}"></span>
+              <span class="truncate">${escapeHtml(c.label)}</span>
+            </div>
+            <p class="text-2xl font-extrabold mt-1 ${c.tone}">${c.value}</p>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-stat-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterStatus = btn.dataset.statFilter;
+          renderStats();
+          renderFilterChips();
+          renderRoutes();
+        });
+      });
+    }
+
+    function renderUniqueStats() {
+      const allDestSet = new Set();
+      const activeDestSet = new Set();
+      const upcomingDestSet = new Set();
+      const allAirlineMap = new Map();
+      const activeAirlineMap = new Map();
+
+      state.routes.forEach(r => {
+        const dest = String(r.destination || '').trim().toUpperCase();
+        const airRaw = String(r.airline || '').trim();
+        const airKey = airRaw.toLowerCase();
+
+        if (dest) {
+          allDestSet.add(dest);
+          if (isActiveService(r)) activeDestSet.add(dest);
+          else if (r.status === 'Rute Mendatang') upcomingDestSet.add(dest);
+        }
+        if (airKey) {
+          if (!allAirlineMap.has(airKey)) allAirlineMap.set(airKey, airRaw);
+          if (isActiveService(r) && !activeAirlineMap.has(airKey)) activeAirlineMap.set(airKey, airRaw);
+        }
+      });
+
+      const upcomingOnlyCount = Array.from(upcomingDestSet).filter(d => !activeDestSet.has(d)).length;
+      const closedOnlyCount = Array.from(allDestSet).filter(d => !activeDestSet.has(d) && !upcomingDestSet.has(d)).length;
+
+      const activeDestList = Array.from(activeDestSet).sort();
+      const activeAirlineList = Array.from(activeAirlineMap.values()).sort((a, b) => a.localeCompare(b, 'id'));
+
+      const destMetaParts = [`${allDestSet.size} total kota di data`];
+      if (upcomingOnlyCount > 0) destMetaParts.push(`${upcomingOnlyCount} mendatang`);
+      if (closedOnlyCount > 0) destMetaParts.push(`${closedOnlyCount} nonaktif/arsip`);
+
+      document.getElementById('uniqueStatsGrid').innerHTML = `
+        <button type="button" data-unique-action="dest"
+          class="bg-white rounded-2xl border border-slate-200/80 hover:border-emerald-300 p-4 text-left shadow-sm transition flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Rute (Destinasi Unik Aktif)</p>
+            <div class="flex items-baseline gap-2 mt-1 flex-wrap">
+              <span class="text-2xl font-extrabold text-slate-900">${activeDestSet.size} Kota</span>
+              <span class="text-xs font-medium text-slate-500">${escapeHtml(destMetaParts.join(' • '))}</span>
+            </div>
+            <p class="text-[11.5px] text-slate-500 mt-1.5 truncate" title="${escapeHtml(activeDestList.join(', '))}">
+              ${activeDestList.length ? `Aktif: ${escapeHtml(activeDestList.join(', '))}` : 'Belum ada destinasi aktif'}
+            </p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+        </button>
+
+        <button type="button" data-unique-action="airline"
+          class="bg-white rounded-2xl border border-slate-200/80 hover:border-brand/40 p-4 text-left shadow-sm transition flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-brand">Maskapai Aktif (Unik)</p>
+            <div class="flex items-baseline gap-2 mt-1 flex-wrap">
+              <span class="text-2xl font-extrabold text-slate-900">${activeAirlineMap.size} Maskapai</span>
+              <span class="text-xs font-medium text-slate-500">dari ${allAirlineMap.size} total maskapai di data</span>
+            </div>
+            <p class="text-[11.5px] text-slate-500 mt-1.5 truncate" title="${escapeHtml(activeAirlineList.join(', '))}">
+              ${activeAirlineList.length ? escapeHtml(activeAirlineList.join(', ')) : 'Belum ada maskapai aktif'}
+            </p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15l8.5-3.5L15 3l2 .5-1.5 8L21 13l-.5 2-6-.5-2 6-1.5.5-.5-6.5L3 16z" />
+            </svg>
+          </div>
+        </button>`;
+
+      document.querySelectorAll('[data-unique-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterStatus = 'Aktif';
+          state.filterAirline = 'Semua';
+          if (btn.dataset.uniqueAction === 'dest') state.viewMode = 'grouped';
+          renderStats();
+          renderFilterChips();
+          renderAirlineChips();
+          renderRoutes();
+        });
+      });
+    }
+
+    function renderFilterChips() {
+      const counts = state.routes.reduce((acc, r) => { acc[r.status] = (acc[r.status] || 0) + 1; return acc; }, {});
+      const todayCount = state.routes.filter(operatesToday).length;
+      const allChips = ['Semua', 'Hari Ini', ...STATUS_LIST];
+
+      document.getElementById('statusChips').innerHTML = allChips.map(st => {
+        const isActive = state.filterStatus === st;
+        const count = st === 'Semua' ? state.routes.length : (st === 'Hari Ini' ? todayCount : (counts[st] || 0));
+        const activeCls = st === 'Semua'
+          ? 'bg-slate-900 text-white border-slate-900'
+          : (st === 'Hari Ini' ? 'bg-brand text-white border-brand' : getStatusCfg(st).chipActive);
+        const cls = isActive ? activeCls : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        return `
+          <button type="button" data-chip-filter="${escapeHtml(st)}"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition ${cls}">
+            <span>${escapeHtml(st === 'Tutup' ? 'Ditutup' : st)}</span>
+            <span class="px-1.5 rounded-full text-[10px] ${isActive ? 'bg-white/25' : 'bg-slate-100 text-slate-600'}">${count}</span>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-chip-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterStatus = btn.dataset.chipFilter;
+          renderStats();
+          renderFilterChips();
+          renderRoutes();
+        });
+      });
+    }
+
+    function renderAirlineChips() {
+      const row = document.getElementById('airlineFilterRow');
+      const container = document.getElementById('airlineChips');
+      const map = new Map();
+
+      state.routes.forEach(r => {
+        const raw = String(r.airline || '').trim();
+        const key = raw.toLowerCase();
+        if (!key) return;
+        if (!map.has(key)) map.set(key, { key, label: raw, count: 0 });
+        map.get(key).count += 1;
+      });
+
+      const airlines = Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'id'));
+      if (!airlines.length) {
+        row.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      row.classList.remove('hidden');
+
+      const chips = [{ key: 'Semua', label: 'Semua', count: state.routes.length }, ...airlines];
+      container.innerHTML = chips.map(item => {
+        const isActive = state.filterAirline === item.key;
+        const activeCls = item.key === 'Semua'
+          ? 'bg-slate-900 text-white border-slate-900'
+          : 'bg-brand text-white border-brand';
+        const cls = isActive ? activeCls : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        return `
+          <button type="button" data-airline-filter="${escapeHtml(item.key)}"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition ${cls}">
+            <span>${escapeHtml(item.label)}</span>
+            <span class="px-1.5 rounded-full text-[10px] ${isActive ? 'bg-white/25' : 'bg-slate-100 text-slate-600'}">${item.count}</span>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-airline-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterAirline = btn.dataset.airlineFilter;
+          renderAirlineChips();
+          renderRoutes();
+        });
+      });
+    }
+
+    function buildStatusDetailLine(r) {
+      if (r.status === 'Tutup') {
+        return `<p class="text-[14.5px] leading-snug text-slate-700 font-semibold pt-0.5">
+          Rute ini dihentikan operasionalnya sejak tanggal: <span class="font-bold text-slate-900">${escapeHtml(r.statusNote || 'Belum ditentukan')}</span>
+        </p>`;
+      }
+      if (r.status === 'Tutup Sementara') {
+        return `<p class="text-[14.5px] leading-snug text-amber-800 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 mt-1">
+          <span class="font-bold">Ditutup sementara:</span> ${escapeHtml(r.statusNote || 'Hingga pemberitahuan lebih lanjut')}
+        </p>`;
+      }
+      if (r.status === 'Rute Mendatang') {
+        return `<p class="text-[14.5px] leading-snug text-sky-800 bg-sky-50 border border-sky-200/70 rounded-xl px-3 py-2 mt-1">
+          <span class="font-bold">Mulai beroperasi:</span> ${escapeHtml(r.statusNote || 'Segera diumumkan')}
+        </p>`;
+      }
+      if (r.status === 'Dialihkan' || r.status === 'Ditunda') {
+        const label = r.status === 'Dialihkan' ? 'Pengalihan' : 'Penundaan';
+        return `<p class="text-[14.5px] leading-snug text-orange-800 bg-orange-50 border border-orange-200/70 rounded-xl px-3 py-2 mt-1">
+          <span class="font-bold">${label}:</span> ${escapeHtml(r.statusNote || 'Cek informasi maskapai')}
+        </p>`;
+      }
+      const parts = [];
+      if (r.nexttrip) {
+        parts.push(`<p class="text-[14.5px] text-slate-600">
+          <span class="font-bold text-slate-800">Penerbangan Selanjutnya:</span> ${escapeHtml(r.destination)} &rarr; ${escapeHtml(r.nexttrip)}
+        </p>`);
+      }
+      if (r.statusNote) {
+        const prefix = r.status === 'Aktif Kembali' ? 'Aktif kembali sejak' : (r.status === 'Musiman' ? 'Periode' : 'Catatan');
+        parts.push(`<p class="text-[13.5px] text-slate-500">
+          <span class="font-semibold text-slate-700">${prefix}:</span> ${escapeHtml(r.statusNote)}
+        </p>`);
+      }
+      return parts.join('');
+    }
+
+    function buildActionFooter(r) {
+      const link = safeUrl(r.checkin);
+      if (r.status === 'Tutup') return '';
+      if (r.status === 'Tutup Sementara') {
+        return `<div class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-500 text-sm font-semibold text-center">Layanan Sementara Ditutup</div>`;
+      }
+      if (r.status === 'Rute Mendatang') {
+        return link
+          ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"
+              class="block w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold text-center shadow-sm transition">Info &amp; Pesan Tiket</a>`
+          : `<div class="w-full py-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 text-sm font-semibold text-center">Segera Beroperasi</div>`;
+      }
+      return link
+        ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"
+            class="block w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold text-center shadow-sm transition">Check-in Online</a>`
+        : `<div class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-500 text-sm font-semibold text-center">Link Check-in Belum Tersedia</div>`;
+    }
+
+    function getDepartureBadgeHtml(r, depCtx) {
+      if (!operatesToday(r)) return '';
+      const depMin = parseTimeMinutes(r.time);
+
+      if (depMin < 9999 && depCtx.doneIds.has(r.id)) {
+        return `<span class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-800/80 backdrop-blur text-slate-200 text-[10.5px] font-semibold">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>Selesai
+        </span>`;
+      }
+
+      if (depMin < 9999 && depCtx.nextIds.has(r.id)) {
+        const diff = depMin - depCtx.nowMin;
+        const isUrgent = diff <= URGENT_DEPARTURE_MINUTES;
+        const label = diff <= 0
+          ? 'Berangkat Sekarang'
+          : (isUrgent ? 'Segera Berangkat' : 'Berangkat Berikutnya');
+        const cls = isUrgent
+          ? 'bg-amber-500 text-slate-950'
+          : 'bg-brand text-white';
+        const dotCls = isUrgent ? 'bg-slate-900' : 'bg-emerald-300';
+        const countdownTxt = diff <= 0 ? '' : `• ${formatCountdown(diff)}`;
+
+        return `<span class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full ${cls} shadow text-[10.5px] font-extrabold">
+          <span class="w-1.5 h-1.5 rounded-full ${dotCls} animate-pulse"></span>
+          <span>${escapeHtml(label)}</span>
+          <span data-dep-min="${depMin}" data-dep-mode="badge" class="font-bold opacity-90">${escapeHtml(countdownTxt)}</span>
+        </span>`;
+      }
+
+      return `<span class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900/75 backdrop-blur text-white text-[10.5px] font-semibold">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Hari Ini
+      </span>`;
+    }
+
+    function getDepartureInlineTag(r, depCtx) {
+      if (!operatesToday(r)) return '';
+      const depMin = parseTimeMinutes(r.time);
+      if (depMin === 9999) return '';
+
+      if (depCtx.doneIds.has(r.id)) {
+        return `<span class="ml-1.5 inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-semibold align-middle">Selesai</span>`;
+      }
+      if (depCtx.nextIds.has(r.id)) {
+        const diff = depMin - depCtx.nowMin;
+        const cls = diff <= URGENT_DEPARTURE_MINUTES ? 'bg-amber-100 text-amber-800' : 'bg-brand-soft text-brand';
+        return `<span data-dep-min="${depMin}" data-dep-mode="inline" class="ml-1.5 inline-block px-2 py-0.5 rounded-md ${cls} text-[11px] font-bold align-middle">${escapeHtml(formatCountdown(diff))}</span>`;
+      }
+      return '';
+    }
+
+    function buildRouteCardHtml(r, depCtx) {
+      const cfg = getStatusCfg(r.status);
+      const routeTitle = `${r.origin} – ${r.destination}`;
+      const imgSrc = safeImgPath(r.image) || createPlaneFallbackUri(r.airline, routeTitle);
+      const actionBtn = buildActionFooter(r);
+      const updatedText = r.updatedAt ? formatWitaDateTime(r.updatedAt, true) : '';
+      const depBadge = getDepartureBadgeHtml(r, depCtx);
+      const depInline = getDepartureInlineTag(r, depCtx);
+      const isDone = depCtx.doneIds.has(r.id);
+
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col ${isDone ? 'opacity-90' : ''}">
+          <button type="button" data-detail-id="${escapeHtml(r.id)}"
+            class="group relative w-full aspect-[16/9] rounded-xl overflow-hidden bg-slate-100 text-left focus:outline-none focus:ring-2 focus:ring-brand/40">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(r.airline)} ${escapeHtml(routeTitle)}"
+              data-airline="${escapeHtml(r.airline)}" data-route="${escapeHtml(routeTitle)}"
+              onerror="handleImgError(this)" loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
+            <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide shadow-sm ${cfg.pillClass}">
+              ${escapeHtml(cfg.badge)}
+            </span>
+            ${depBadge}
+          </button>
+
+          <div class="mt-4 mb-2.5 flex items-center gap-2 flex-wrap">
+            <h3 class="text-xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(routeTitle)}</h3>
+            ${r.via ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">via ${escapeHtml(r.via)}</span>` : ''}
+          </div>
+
+          <div class="space-y-1.5 text-[14.5px] text-slate-600 flex-1">
+            <p><span class="font-bold text-slate-800">Maskapai Penerbangan:</span> ${escapeHtml(r.airline)}</p>
+            <p><span class="font-bold text-slate-800">Nomor Penerbangan:</span> ${escapeHtml(r.flight)}</p>
+            <p><span class="font-bold text-slate-800">Hari Operasional:</span> ${escapeHtml(r.days)}</p>
+            <p><span class="font-bold text-slate-800">Waktu Keberangkatan:</span> ${escapeHtml(r.time)}${depInline}</p>
+            ${buildStatusDetailLine(r)}
+          </div>
+
+          ${actionBtn ? `<div class="mt-4 pt-1">${actionBtn}</div>` : ''}
+
+          ${updatedText ? `<p class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>Update: ${escapeHtml(updatedText)}</span>
+          </p>` : ''}
+        </article>`;
+    }
+
+    function renderActiveFilterSummary(list) {
+      const box = document.getElementById('activeFilterSummary');
+      const isFiltered = state.filterStatus !== 'Semua' || state.filterAirline !== 'Semua' || state.search.trim() !== '';
+      if (!isFiltered) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const uniqueRouteCount = new Set(list.map(r => `${String(r.origin || '').toUpperCase()}–${String(r.destination || '').toUpperCase()}`)).size;
+      const parts = [];
+      if (state.filterStatus !== 'Semua') parts.push(`Status: ${state.filterStatus === 'Tutup' ? 'Ditutup' : state.filterStatus}`);
+      if (state.filterAirline !== 'Semua') {
+        const match = state.routes.find(r => String(r.airline || '').trim().toLowerCase() === state.filterAirline);
+        parts.push(`Maskapai: ${match ? match.airline : state.filterAirline}`);
+      }
+      if (state.search.trim()) parts.push(`Kata kunci: "${state.search.trim()}"`);
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <span>Menampilkan <strong class="text-slate-800">${list.length}</strong> dari ${state.routes.length} penerbangan (<strong class="text-slate-800">${uniqueRouteCount}</strong> rute) &bull; ${escapeHtml(parts.join(' • '))}</span>
+        <button id="clearFiltersInlineBtn" type="button" class="text-brand hover:underline font-bold">Reset Filter</button>`;
+
+      document.getElementById('clearFiltersInlineBtn')?.addEventListener('click', resetAllFilters);
+    }
+
+    function renderRoutes(depCtxArg = null) {
+      const depCtx = depCtxArg || computeDepartureContext(state.routes);
+      const list = getFilteredRoutes();
+      const container = document.getElementById('cardsContainer');
+      const emptyState = document.getElementById('emptyState');
+
+      document.getElementById('viewGroupedBtn').className = state.viewMode === 'grouped'
+        ? 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-white text-brand shadow-sm transition'
+        : 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('viewFlatBtn').className = state.viewMode === 'flat'
+        ? 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-white text-brand shadow-sm transition'
+        : 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+
+      renderActiveFilterSummary(list);
+
+      if (!list.length) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.classList.remove('hidden');
+
+      if (state.viewMode === 'flat') {
+        container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+        container.innerHTML = list.map(r => buildRouteCardHtml(r, depCtx)).join('');
+      } else {
+        container.className = 'space-y-7';
+        container.innerHTML = buildGroupedRoutesHtml(list, depCtx);
+      }
+
+      container.querySelectorAll('[data-detail-id]').forEach(el => {
+        el.addEventListener('click', () => openDetailModal(el.dataset.detailId));
+      });
+    }
+
+    function buildGroupedRoutesHtml(list, depCtx) {
+      const groupMap = new Map();
+      list.forEach(r => {
+        const origin = String(r.origin || 'KDI').trim().toUpperCase();
+        const destination = String(r.destination || '-').trim().toUpperCase();
+        const key = `${origin}–${destination}`;
+        if (!groupMap.has(key)) {
+          groupMap.set(key, { key, origin, destination, items: [] });
+        }
+        groupMap.get(key).items.push(r);
+      });
+
+      const getMinPriority = items => Math.min(...items.map(x => getStatusCfg(x.status).priority));
+      const getMinTime = items => Math.min(...items.map(x => parseTimeMinutes(x.time)));
+      const getMaxUpdated = items => Math.max(...items.map(x => Date.parse(x.updatedAt || '') || 0));
+
+      const groups = Array.from(groupMap.values()).sort((a, b) => {
+        if (state.sortBy === 'time') {
+          return getMinTime(a.items) - getMinTime(b.items) || a.destination.localeCompare(b.destination);
+        }
+        if (state.sortBy === 'updated') {
+          return getMaxUpdated(b.items) - getMaxUpdated(a.items);
+        }
+        if (state.sortBy === 'destination') {
+          return a.destination.localeCompare(b.destination);
+        }
+        if (state.sortBy === 'airline') {
+          return String(a.items[0].airline || '').localeCompare(String(b.items[0].airline || ''), 'id');
+        }
+        const pa = getMinPriority(a.items);
+        const pb = getMinPriority(b.items);
+        if (pa !== pb) return pa - pb;
+        return getMinTime(a.items) - getMinTime(b.items) || a.destination.localeCompare(b.destination);
+      });
+
+      return groups.map(g => {
+        const uniqueAirlines = new Set(g.items.map(x => String(x.airline || '').trim().toLowerCase()).filter(Boolean)).size;
+        const statusCounts = g.items.reduce((acc, x) => { acc[x.status] = (acc[x.status] || 0) + 1; return acc; }, {});
+        const hasNext = g.items.some(x => depCtx.nextIds.has(x.id));
+        const isNextUrgent = hasNext && depCtx.nextMin !== null && (depCtx.nextMin - depCtx.nowMin) <= URGENT_DEPARTURE_MINUTES;
+
+        const pills = Object.keys(statusCounts)
+          .sort((a, b) => getStatusCfg(a).priority - getStatusCfg(b).priority)
+          .map(st => {
+            const cfg = getStatusCfg(st);
+            return `<span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase ${cfg.pillClass}">${statusCounts[st]} ${escapeHtml(st === 'Tutup' ? 'Ditutup' : st)}</span>`;
+          }).join('');
+
+        return `
+          <div class="space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(g.origin)} &ndash; ${escapeHtml(g.destination)}</h2>
+                <span class="text-xs font-semibold text-slate-500">${g.items.length} penerbangan &bull; ${uniqueAirlines} maskapai</span>
+                ${hasNext ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold ${isNextUrgent ? 'bg-amber-100 text-amber-800' : 'bg-brand-soft text-brand'}">
+                  <span class="w-1.5 h-1.5 rounded-full ${isNextUrgent ? 'bg-amber-500' : 'bg-brand'} animate-pulse"></span>
+                  ${isNextUrgent ? 'Segera Berangkat' : 'Berangkat Berikutnya'}
+                </span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">${pills}</div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${g.items.map(r => buildRouteCardHtml(r, depCtx)).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openDetailModal(id) {
+      const r = state.routes.find(x => x.id === id);
+      if (!r) return;
+      const cfg = getStatusCfg(r.status);
+      const depCtx = computeDepartureContext(state.routes);
+      const routeTitle = `${r.origin} – ${r.destination}`;
+      const img = document.getElementById('detailImg');
+      delete img.dataset.fallbackDone;
+      img.dataset.airline = r.airline;
+      img.dataset.route = routeTitle;
+      img.onerror = () => handleImgError(img);
+      img.src = safeImgPath(r.image) || createPlaneFallbackUri(r.airline, routeTitle);
+
+      const badge = document.getElementById('detailBadge');
+      badge.className = `absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide shadow-sm ${cfg.pillClass}`;
+      badge.textContent = cfg.badge;
+
+      const updatedFull = r.updatedAt ? formatWitaDateTime(r.updatedAt, false) : 'Belum tercatat';
+      const depInline = getDepartureInlineTag(r, depCtx);
+
+      document.getElementById('detailBody').innerHTML = `
+        <div>
+          <h3 class="text-2xl font-extrabold text-slate-900">
+            ${escapeHtml(routeTitle)}
+            ${r.via ? `<span class="text-xs font-bold text-slate-500 ml-1">via ${escapeHtml(r.via)}</span>` : ''}
+          </h3>
+          <p class="text-sm text-slate-500">${escapeHtml(r.airline)} &bull; ${escapeHtml(r.flight)}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-sm bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-slate-400">Hari Operasional</p>
+            <p class="font-semibold text-slate-800 mt-0.5">${escapeHtml(r.days)}</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase text-slate-400">Waktu Berangkat</p>
+            <p class="font-semibold text-slate-800 mt-0.5">${escapeHtml(r.time)}${depInline}</p>
+          </div>
+        </div>
+        ${buildStatusDetailLine(r)}
+        ${buildActionFooter(r)}
+        <p class="text-[11.5px] text-slate-400 text-center pt-1">Terakhir diperbarui: ${escapeHtml(updatedFull)}</p>
+      `;
+      openModal('detailModal');
+    }
+
+    function resetAllFilters() {
+      state.search = '';
+      state.filterStatus = 'Semua';
+      state.filterAirline = 'Semua';
+      document.getElementById('searchInput').value = '';
+      renderStats();
+      renderFilterChips();
+      renderAirlineChips();
+      renderRoutes();
+    }
+
+    /* =========================
+     * EVENT LISTENERS
+     * ========================= */
+
+    document.getElementById('yearNow').textContent = new Date().getFullYear();
+    document.getElementById('refreshBtn').addEventListener('click', () => loadRoutes(true));
+    document.getElementById('openLoginBtn').addEventListener('click', () => {
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('loginForm').reset();
+      openModal('loginModal');
+      setTimeout(() => document.getElementById('loginUsername').focus(), 120);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderRoutes(); });
+    document.getElementById('sortSelect').addEventListener('change', e => { state.sortBy = e.target.value; renderRoutes(); });
+    document.getElementById('viewGroupedBtn').addEventListener('click', () => { state.viewMode = 'grouped'; renderRoutes(); });
+    document.getElementById('viewFlatBtn').addEventListener('click', () => { state.viewMode = 'flat'; renderRoutes(); });
+    document.getElementById('resetFilterBtn').addEventListener('click', resetAllFilters);
+
+    document.getElementById('togglePassBtn').addEventListener('click', () => {
+      const inp = document.getElementById('loginPassword');
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      document.getElementById('eyeIcon').innerHTML = isPass
+        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/>'
+        : '<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('loginSubmitBtn');
+      errBox.classList.add('hidden');
+      setBtnLoading(btn, true, 'Memeriksa...', 'Masuk ke Admin');
+
+      try {
+        const res = await apiLogin(
+          document.getElementById('loginUsername').value.trim(),
+          document.getElementById('loginPassword').value
+        );
+        if (!res.ok) {
+          errBox.textContent = res.message || 'Login gagal.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        localStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify({
+          token: res.token,
+          user: res.user,
+          expiresAt: res.expiresAt,
+          mode: IS_DEMO ? 'demo' : 'live'
+        }));
+        showToast('Login berhasil. Membuka Panel Admin...', 'success');
+        setTimeout(() => { window.location.href = 'admin.html'; }, 350);
+      } catch (err) {
+        errBox.textContent = 'Gagal terhubung ke server: ' + err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        setBtnLoading(btn, false, '', 'Masuk ke Admin');
+      }
+    });
+
+    /* =========================
+     * INISIALISASI
+     * ========================= */
+    (async function init() {
+      updateDbBadge();
+      updateHeaderAuthButtons();
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('openLogin') === '1' && !checkExistingSession()) {
+        window.history.replaceState({}, '', window.location.pathname);
+        openModal('loginModal');
+      }
+
+      await loadRoutes(false);
+    })();
+  </script>
+</body>
+</html>
