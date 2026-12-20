@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
 
-  <title>Admin KDI – Bandara Haluoleo</title>
+  <title>Panel Admin – Bandara Haluoleo (KDI)</title>
 
   <!-- Favicon & Tema Browser -->
   <link rel="icon" type="image/jpeg" href="pesawat.jpeg" />
@@ -35,10 +37,7 @@
     };
   </script>
   <style>
-    body {
-      background-color: #f4f7fb;
-      color: #0f172a;
-    }
+    body { background-color: #f4f7fb; color: #0f172a; }
 
     .modal-backdrop {
       opacity: 0;
@@ -61,8 +60,10 @@
       opacity: 1;
     }
 
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="search"]::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
 
     @keyframes toastIn {
       from { opacity: 0; transform: translateX(24px) scale(0.95); }
@@ -81,52 +82,26 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
-  <!-- ================= PROTEKSI AKSES (TAMPIL SEBELUM VERIFIKASI SELESAI) ================= -->
-  <div id="authGuardOverlay" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-100">
-    <!-- State: Mengecek Sesi -->
-    <div id="authCheckingState" class="text-center space-y-3">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-brand">
-        <svg class="w-6 h-6 spin-icon" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
-          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
-        </svg>
-      </div>
-      <p class="text-sm font-semibold text-slate-600">Memverifikasi sesi admin...</p>
+  <!-- ================= AUTH GUARD OVERLAY ================= -->
+  <div id="authGuardOverlay" class="fixed inset-0 z-[70] bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-12 h-12 rounded-2xl bg-brand-soft text-brand flex items-center justify-center mb-4">
+      <svg class="w-6 h-6 spin-icon" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+        <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+      </svg>
     </div>
-
-    <!-- State: Akses Ditolak -->
-    <div id="authLockedState" class="hidden w-full max-w-sm bg-white rounded-3xl shadow-xl border border-slate-200/80 p-7 text-center">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-      </div>
-      <h2 class="text-lg font-extrabold text-slate-900">Akses Panel Admin Terkunci</h2>
-      <p class="text-sm text-slate-500 mt-1.5">
-        Sesi Anda belum aktif atau sudah berakhir. Silakan login melalui Halaman Utama terlebih dahulu.
-      </p>
-      <div class="mt-5 flex flex-col gap-2">
-        <a href="index.html?openLogin=1"
-          class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition shadow-sm">
-          Login di Halaman Utama
-        </a>
-        <a href="index.html"
-          class="w-full py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
-          Lihat Jadwal Publik
-        </a>
-      </div>
-    </div>
+    <p class="text-sm font-bold text-slate-900">Memverifikasi sesi admin...</p>
+    <p class="text-xs text-slate-500 mt-1">Mohon tunggu sebentar sebelum dashboard dibuka.</p>
   </div>
 
-  <!-- ================= APLIKASI ADMIN (TERSEMBUNYI HINGGA LOLOS VERIFIKASI) ================= -->
-  <div id="adminApp" class="hidden min-h-screen flex-col">
+  <!-- ================= APP SHELL ================= -->
+  <div id="adminAppShell" class="hidden min-h-screen flex flex-col">
 
-    <!-- NAVBAR ADMIN -->
+    <!-- NAVBAR -->
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -134,9 +109,7 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">
-                Panel Admin Haluoleo (KDI)
-              </h1>
+              <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Panel Admin – KDI</h1>
               <span id="dbBadge"
                 class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -144,21 +117,21 @@
               </span>
             </div>
             <p class="text-[11px] sm:text-xs text-slate-500 truncate">
-              Masuk sebagai <span id="adminDisplayName" class="font-bold text-slate-700">Admin</span>
+              Kelola Rute Bandara Haluoleo &bull; Masuk sebagai <span id="adminUserLabel" class="font-semibold text-slate-700">admin</span>
             </p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
           <a href="index.html"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            <span class="hidden md:inline">Halaman Publik</span>
+            <span>Lihat Jadwal</span>
           </a>
 
-          <button id="refreshBtn" type="button" title="Sinkronkan Data"
+          <button id="refreshBtn" type="button" title="Muat Ulang Data" aria-label="Muat Ulang Data"
             class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-brand hover:border-brand/40 transition">
             <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round"
@@ -166,159 +139,194 @@
             </svg>
           </button>
 
-          <button id="addRouteBtn" type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            <span class="hidden sm:inline">Tambah Rute</span>
-            <span class="sm:hidden">Tambah</span>
-          </button>
-
-          <button id="openPasswordBtn" type="button" title="Ganti Password Admin" aria-label="Ganti Password Admin"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="openPasswordBtn" type="button" title="Ganti Password"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
             </svg>
-            <span class="hidden lg:inline">Ganti Password</span>
+            <span class="hidden md:inline">Password</span>
           </button>
 
-          <button id="openLogoutBtn" type="button" title="Logout"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">
+          <button id="openLogoutBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-semibold transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round"
-                d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
-            <span class="hidden md:inline">Logout</span>
+            <span class="hidden sm:inline">Keluar</span>
           </button>
         </div>
       </div>
     </header>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-      <!-- Bar Waktu & Hari Sekarang + Terakhir Diupdate -->
-      <section class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 shadow-sm">
+      <!-- Link Kembali Khusus Mobile -->
+      <div class="sm:hidden">
+        <a href="index.html"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Kembali ke Halaman Jadwal Publik
+        </a>
+      </div>
+
+      <!-- Panel Waktu & Terakhir Update -->
+      <section class="rounded-2xl bg-gradient-to-r from-brand via-sky-600 to-blue-700 text-white p-4 sm:p-5 shadow-sm">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 text-sky-300">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div>
-              <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Waktu &amp; Hari Sekarang (WITA)</p>
+              <p class="text-[11px] uppercase tracking-wider font-semibold text-sky-100">Waktu Operasional (WITA)</p>
               <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mt-0.5">
                 <span id="liveClockDay" class="text-sm sm:text-base font-bold">—</span>
-                <span class="hidden sm:inline text-slate-600">&bull;</span>
-                <span id="liveClockTime" class="text-lg sm:text-xl font-extrabold tabular-nums text-sky-300">--:--:-- WITA</span>
+                <span class="hidden sm:inline text-sky-200">&bull;</span>
+                <span id="liveClockTime" class="text-lg sm:text-xl font-extrabold tabular-nums tracking-tight">--:--:-- WITA</span>
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 md:text-right">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 md:order-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-            </div>
+          <div class="flex items-center gap-3 md:text-right bg-white/15 rounded-xl px-3.5 py-2.5 border border-white/15">
             <div class="md:order-1">
-              <p class="text-[10.5px] uppercase tracking-wider font-semibold text-slate-400">Database Terakhir Diupdate</p>
-              <p id="lastUpdatedText" class="text-xs sm:text-sm font-bold text-emerald-300 mt-0.5">Memuat waktu...</p>
+              <p class="text-[10.5px] uppercase tracking-wider font-semibold text-sky-100">Pembaruan Data Terakhir</p>
+              <p id="lastUpdatedText" class="text-xs sm:text-sm font-bold leading-snug mt-0.5">Memuat waktu...</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Statistik Ringkas (4 kolom x 2 baris di layar lebar) -->
+      <!-- Statistik Ringkas -->
       <section id="statsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></section>
 
-      <!-- Toolbar Pencarian, Filter, Sort, & Switch View -->
-      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3.5">
+      <!-- Toolbar Filter & Aksi -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
         <div class="flex flex-col lg:flex-row gap-3">
           <div class="relative flex-1">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
             </svg>
-            <input id="searchInput" type="search"
-              placeholder="Cari rute, maskapai, nomor penerbangan, atau catatan..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+            <input id="searchInput" type="search" maxlength="100"
+              placeholder="Cari ID, rute (UPG), maskapai, flight, catatan, atau status..."
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+            <button id="clearSearchBtn" type="button" aria-label="Hapus pencarian"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <select id="sortSelect"
-              class="sm:w-56 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm font-medium text-slate-700 transition">
-              <option value="updated">Urutkan: Terbaru Diupdate</option>
-              <option value="default">Status &amp; Prioritas</option>
-              <option value="time">Waktu Keberangkatan</option>
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:flex gap-2.5 shrink-0">
+            <select id="statusFilter" aria-label="Filter status"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm font-medium text-slate-700 transition">
+              <option value="Semua">Semua Status</option>
+              <option value="Hari Ini">Jadwal Hari Ini</option>
+              <option value="Layanan Aktif">Layanan Aktif</option>
+            </select>
+
+            <select id="airlineFilter" aria-label="Filter maskapai"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm font-medium text-slate-700 transition">
+              <option value="Semua">Semua Maskapai</option>
+            </select>
+
+            <select id="sortSelect" aria-label="Urutkan data"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm font-medium text-slate-700 transition">
+              <option value="default">Urutkan: Prioritas</option>
+              <option value="time">Waktu Berangkat</option>
+              <option value="updated">Terbaru Diperbarui</option>
               <option value="airline">Maskapai (A–Z)</option>
               <option value="destination">Tujuan (A–Z)</option>
             </select>
 
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold shrink-0">
-              <button id="viewTableBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-white text-brand shadow-sm transition">
-                Tabel Kelola
-              </button>
-              <button id="viewCardsBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
-                Preview Kartu
-              </button>
-            </div>
+            <button id="openAddBtn" type="button"
+              class="sm:col-span-3 lg:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Tambah Rute</span>
+            </button>
           </div>
         </div>
 
-        <div id="statusChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="activeFilterSummary" class="hidden pt-2 border-t border-slate-100 flex-wrap items-center justify-between gap-2 text-xs text-slate-500"></div>
       </section>
 
-      <!-- Loading Skeleton -->
-      <div id="loadingSkeleton" class="hidden bg-white rounded-2xl border border-slate-200/80 p-6 space-y-3 animate-pulse">
-        <div class="h-10 bg-slate-200 rounded-xl"></div>
-        <div class="h-12 bg-slate-100 rounded-xl"></div>
-        <div class="h-12 bg-slate-100 rounded-xl"></div>
-        <div class="h-12 bg-slate-100 rounded-xl"></div>
-      </div>
+      <!-- Tabel Data Rute -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <!-- Loading State -->
+        <div id="tableLoading" class="hidden p-10 text-center">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-brand-soft text-brand flex items-center justify-center mb-3">
+            <svg class="w-5 h-5 spin-icon" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-700">Memuat data rute...</p>
+        </div>
 
-      <!-- Tabel Kelola -->
-      <section id="tableContainer" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-              <tr>
-                <th class="py-3.5 px-4">Rute</th>
-                <th class="py-3.5 px-4">Maskapai &amp; No.</th>
-                <th class="py-3.5 px-4">Jadwal</th>
+        <!-- Table Wrapper -->
+        <div id="tableWrapper" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[860px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Maskapai</th>
+                <th class="py-3.5 px-4">Rute &amp; No. Penerbangan</th>
+                <th class="py-3.5 px-4">Hari &amp; Waktu</th>
                 <th class="py-3.5 px-4">Status</th>
-                <th class="py-3.5 px-4">Lanjutan / Catatan</th>
-                <th class="py-3.5 px-4">Terakhir Diupdate</th>
+                <th class="py-3.5 px-4">Catatan &amp; Lanjutan</th>
+                <th class="py-3.5 px-4">Diperbarui</th>
                 <th class="py-3.5 px-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="routesTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
-      </section>
 
-      <!-- Preview Grid Kartu -->
-      <section id="cardsGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden p-10 text-center">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-slate-900">Tidak ada data rute sesuai filter</p>
+          <p class="text-xs text-slate-500 mt-1">Ubah filter pencarian atau tambahkan rute penerbangan baru.</p>
+          <button id="resetFilterBtn" type="button"
+            class="mt-4 px-4 py-2 rounded-xl bg-brand-soft text-brand hover:bg-blue-100 text-xs font-bold transition">
+            Reset Semua Filter
+          </button>
+        </div>
 
-      <!-- Empty State -->
-      <section id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200/80 p-10 text-center">
-        <h3 class="text-base font-bold text-slate-900">Tidak ada data rute cocok</h3>
-        <p class="text-sm text-slate-500 mt-1">Ubah filter atau tambahkan rute baru menggunakan tombol di atas.</p>
-        <button id="resetFilterBtn" type="button"
-          class="mt-4 px-4 py-2 rounded-xl bg-brand-soft text-brand hover:bg-blue-100 text-sm font-semibold transition">
-          Tampilkan Semua Rute
-        </button>
+        <!-- Error State -->
+        <div id="errorState" class="hidden p-10 text-center">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-slate-900">Gagal Memuat Data Rute</p>
+          <p id="errorStateMsg" class="text-xs text-slate-500 mt-1">Tidak dapat terhubung ke server.</p>
+          <button id="retryLoadBtn" type="button"
+            class="mt-4 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition">
+            Coba Lagi
+          </button>
+        </div>
       </section>
     </main>
 
     <!-- FOOTER -->
     <footer class="border-t border-slate-200/80 bg-white mt-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <p>&copy; <span id="yearNow"></span> Panel Admin Bandara Haluoleo (KDI).</p>
+        <p>&copy; <span id="yearNow"></span> Panel Admin Direktori Bandara Haluoleo (KDI).</p>
         <p id="lastSyncText">Belum disinkronkan</p>
       </div>
     </footer>
@@ -326,178 +334,175 @@
 
   <!-- ================= MODAL: TAMBAH / EDIT RUTE ================= -->
   <div id="routeModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle">
-    <div class="modal-panel w-full max-w-2xl max-h-[90vh] flex flex-col bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+    <div class="modal-panel w-full max-w-2xl max-h-[92vh] flex flex-col bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-3 shrink-0">
         <div>
           <h2 id="routeModalTitle" class="text-lg font-extrabold text-slate-900">Tambah Rute Baru</h2>
-          <p class="text-xs text-slate-500">Waktu pembaruan tercatat otomatis dalam zona WITA</p>
+          <p id="routeModalSubtitle" class="text-xs text-slate-500 mt-0.5">Lengkapi detail jadwal penerbangan di bawah ini.</p>
         </div>
         <button type="button" data-close-modal="routeModal" aria-label="Tutup"
-          class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
+          class="modal-close-btn w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <form id="routeForm" class="overflow-y-auto px-6 py-5 space-y-4">
-        <input id="fieldId" type="hidden" />
-        <div id="routeFormError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
-
-        <!-- Preview Gambar -->
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-col sm:flex-row gap-4 items-center">
+      <form id="routeForm" class="overflow-y-auto px-6 py-5 space-y-4 flex-1" novalidate>
+        <!-- Live Preview Thumbnail -->
+        <div class="rounded-2xl border border-slate-200/80 bg-slate-50 p-3 flex flex-col sm:flex-row gap-3.5 items-start sm:items-center">
           <div class="relative w-full sm:w-44 aspect-[16/9] rounded-xl overflow-hidden bg-slate-200 shrink-0">
-            <img id="imagePreview" src="" alt="Preview pesawat" class="w-full h-full object-cover" />
-            <span id="previewBadge" class="absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-sm">AKTIF</span>
+            <img id="routePreviewImg" alt="Preview pesawat" data-fallback-img="1" class="w-full h-full object-cover" />
+            <span id="routePreviewBadge" class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase bg-emerald-100 text-emerald-700 shadow-sm">
+              AKTIF
+            </span>
           </div>
-          <div class="flex-1 w-full space-y-1.5">
-            <label for="fieldImage" class="block text-xs font-bold text-slate-700">Path / URL Foto Pesawat</label>
-            <input id="fieldImage" type="text" placeholder="images/lion-air.jpg atau https://..."
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
-            <p class="text-[11px] text-slate-500">Bisa memakai path folder lokal (<code>images/lion-air.jpg</code>) atau tautan URL gambar langsung.</p>
+          <div class="min-w-0 flex-1 space-y-1">
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Pratinjau Kartu</p>
+            <p id="routePreviewTitle" class="text-base font-extrabold text-slate-900 truncate">KDI – —</p>
+            <p id="routePreviewMeta" class="text-xs text-slate-600 truncate">Maskapai &bull; — &bull; —</p>
           </div>
         </div>
+
+        <div id="routeFormError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
+
+        <div id="unknownStatusWarn" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs text-amber-900">
+          Status asli dari Google Sheets tidak dikenali oleh daftar status resmi. Pilih status resmi di kolom <strong>Status</strong> sebelum menyimpan agar data lama tidak tertimpa tanpa sengaja.
+        </div>
+
+        <div id="httpWarningBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
+          Peringatan: URL foto atau check-in memakai <code>http://</code> (non-HTTPS). Sebagian browser dapat memblokir tautan atau gambar <em>mixed content</em> saat situs diakses melalui <code>https://</code>.
+        </div>
+
+        <input id="fieldId" type="hidden" />
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div>
-            <label for="fieldOrigin" class="block text-xs font-bold text-slate-700 mb-1">Bandara Asal *</label>
-            <input id="fieldOrigin" type="text" required value="KDI" maxlength="10" placeholder="KDI"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm uppercase font-semibold" />
+            <label for="fieldOrigin" class="block text-xs font-bold text-slate-700 mb-1">Bandara Asal <span class="text-rose-500">*</span></label>
+            <input id="fieldOrigin" type="text" required maxlength="10" placeholder="KDI"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm uppercase transition" />
           </div>
           <div>
-            <label for="fieldDestination" class="block text-xs font-bold text-slate-700 mb-1">Tujuan *</label>
+            <label for="fieldDestination" class="block text-xs font-bold text-slate-700 mb-1">Tujuan <span class="text-rose-500">*</span></label>
             <input id="fieldDestination" type="text" required maxlength="10" placeholder="UPG"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm uppercase font-semibold" />
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm uppercase transition" />
           </div>
           <div>
-            <label for="fieldVia" class="block text-xs font-bold text-slate-700 mb-1">Transit / Via (Opsional)</label>
-            <input id="fieldVia" type="text" maxlength="15" placeholder="Contoh: WNI"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm uppercase" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label for="fieldAirline" class="block text-xs font-bold text-slate-700 mb-1">Maskapai Penerbangan *</label>
-            <input id="fieldAirline" type="text" required placeholder="Contoh: Lion Air"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm" />
-          </div>
-          <div>
-            <label for="fieldFlight" class="block text-xs font-bold text-slate-700 mb-1">Nomor Penerbangan *</label>
-            <input id="fieldFlight" type="text" required placeholder="Contoh: JT-991 (isi - jika belum ada)"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm uppercase" />
+            <label for="fieldVia" class="block text-xs font-bold text-slate-700 mb-1">Transit / Via</label>
+            <input id="fieldVia" type="text" maxlength="15" placeholder="Opsional (mis. WNI)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm uppercase transition" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label for="fieldDays" class="block text-xs font-bold text-slate-700 mb-1">Hari Operasional *</label>
-            <input id="fieldDays" type="text" required placeholder="Contoh: Setiap Hari / Kamis & Minggu"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm" />
+            <label for="fieldAirline" class="block text-xs font-bold text-slate-700 mb-1">Maskapai <span class="text-rose-500">*</span></label>
+            <input id="fieldAirline" type="text" required maxlength="80" placeholder="Lion Air"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
           </div>
           <div>
-            <label for="fieldTime" class="block text-xs font-bold text-slate-700 mb-1">Waktu Keberangkatan *</label>
-            <input id="fieldTime" type="text" required placeholder="Contoh: 04:00 WITA"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm" />
+            <label for="fieldFlight" class="block text-xs font-bold text-slate-700 mb-1">Nomor Penerbangan <span class="text-rose-500">*</span></label>
+            <input id="fieldFlight" type="text" required maxlength="30" placeholder="JT-991 (isi - jika belum ada)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm uppercase transition" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label for="fieldStatus" class="block text-xs font-bold text-slate-700 mb-1">Status Rute *</label>
-            <select id="fieldStatus"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm font-semibold text-slate-800">
-              <option value="Aktif">Aktif</option>
-              <option value="Aktif Kembali">Aktif Kembali</option>
-              <option value="Perubahan Jadwal">Perubahan Jadwal</option>
-              <option value="Rute Mendatang">Rute Mendatang</option>
-              <option value="Musiman">Musiman</option>
-              <option value="Dialihkan">Dialihkan</option>
-              <option value="Ditunda">Ditunda</option>
-              <option value="Tutup Sementara">Tutup Sementara</option>
-              <option value="Dibatalkan">Dibatalkan</option>
-              <option value="Tutup">Tutup</option>
-            </select>
+            <label for="fieldDays" class="block text-xs font-bold text-slate-700 mb-1">Hari Operasional <span class="text-rose-500">*</span></label>
+            <input id="fieldDays" type="text" required maxlength="100" placeholder="Setiap Hari / Senin s.d. Jumat"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+            <p class="text-[11px] text-slate-400 mt-1">Mendukung rentang (<code>s.d.</code>, <code>-</code>) &amp; pengecualian (<code>Setiap hari kecuali Minggu</code>).</p>
           </div>
           <div>
-            <label for="fieldNexttrip" class="block text-xs font-bold text-slate-700 mb-1">Penerbangan Selanjutnya (Opsional)</label>
-            <input id="fieldNexttrip" type="text" maxlength="15" placeholder="Contoh: CGK"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm uppercase" />
+            <label for="fieldTime" class="block text-xs font-bold text-slate-700 mb-1">Waktu Keberangkatan <span class="text-rose-500">*</span></label>
+            <input id="fieldTime" type="text" required maxlength="40" placeholder="07:00 WITA"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+            <p class="text-[11px] text-slate-400 mt-1">Format <code>HH:mm</code> (00:00–23:59), contoh <code>07:00 WITA</code>, atau <code>-</code> / <code>TBA</code>.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="fieldStatus" class="block text-xs font-bold text-slate-700 mb-1">Status <span class="text-rose-500">*</span></label>
+            <select id="fieldStatus" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm font-semibold text-slate-800 transition"></select>
+          </div>
+          <div>
+            <label for="fieldNexttrip" class="block text-xs font-bold text-slate-700 mb-1">Penerbangan Selanjutnya</label>
+            <input id="fieldNexttrip" type="text" maxlength="20" placeholder="Opsional (mis. CGK)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm uppercase transition" />
           </div>
         </div>
 
         <div>
-          <label id="statusNoteLabel" for="fieldStatusNote" class="block text-xs font-bold text-slate-700 mb-1">Catatan / Tanggal Status (Opsional)</label>
-          <input id="fieldStatusNote" type="text" placeholder="Contoh: 14 September 2024 atau Mulai 7 Januari 2027"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm" />
-          <p id="statusNoteHint" class="hidden mt-1.5 text-[11px] leading-relaxed text-slate-500"></p>
+          <label for="fieldStatusNote" class="block text-xs font-bold text-slate-700 mb-1">Catatan Status</label>
+          <textarea id="fieldStatusNote" rows="2" maxlength="300"
+            placeholder="Opsional (mis. tanggal tutup, jadwal baru, atau alasan penundaan)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition resize-none"></textarea>
         </div>
 
-        <div>
-          <label for="fieldCheckin" class="block text-xs font-bold text-slate-700 mb-1">Link Check-in Online / Booking (Opsional)</label>
-          <input id="fieldCheckin" type="url" placeholder="https://www.bookcabin.com/"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm" />
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
-          <button type="button" data-close-modal="routeModal"
-            class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
-            Batal
-          </button>
-          <button id="routeSubmitBtn" type="submit"
-            class="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition shadow-sm flex items-center gap-2">
-            <span>Simpan Rute</span>
-          </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="fieldImage" class="block text-xs font-bold text-slate-700 mb-1">Path / URL Foto Pesawat</label>
+            <input id="fieldImage" type="text" maxlength="500" placeholder="images/lion-air.jpg atau https://..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+            <p id="imageFormatHint" class="text-[11px] text-slate-400 mt-1">
+              Path lokal hanya boleh huruf, angka, <code>_</code>, <code>-</code>, <code>.</code>, <code>/</code> tanpa spasi atau tanda kurung, atau URL <code>https://</code>.
+            </p>
+          </div>
+          <div>
+            <label for="fieldCheckin" class="block text-xs font-bold text-slate-700 mb-1">URL Check-in / Pemesanan</label>
+            <input id="fieldCheckin" type="url" maxlength="500" placeholder="https://www.bookcabin.com/"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+            <p class="text-[11px] text-slate-400 mt-1">Opsional. Wajib diawali <code>https://</code> atau <code>http://</code> tanpa spasi.</p>
+          </div>
         </div>
       </form>
-    </div>
-  </div>
 
-  <!-- ================= MODAL: KONFIRMASI HAPUS ================= -->
-  <div id="deleteModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true">
-    <div class="modal-panel w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/80 p-6 text-center">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-        </svg>
-      </div>
-      <h3 class="text-lg font-extrabold text-slate-900">Hapus Rute Ini?</h3>
-      <p class="text-sm text-slate-500 mt-1.5">Data rute berikut akan dihapus permanen dari database:</p>
-      <div id="deleteTargetInfo" class="mt-3 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800"></div>
-      <div class="mt-5 flex items-center gap-2.5">
-        <button type="button" data-close-modal="deleteModal"
-          class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2.5 shrink-0">
+        <button type="button" data-close-modal="routeModal"
+          class="modal-close-btn px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
           Batal
         </button>
-        <button id="confirmDeleteBtn" type="button"
-          class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
-          <span>Ya, Hapus</span>
+        <button id="routeSubmitBtn" type="submit" form="routeForm"
+          class="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+          <span>Simpan Rute</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODAL: KONFIRMASI LOGOUT ================= -->
-  <div id="logoutModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true">
-    <div class="modal-panel w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/80 p-6 text-center">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
-      </div>
-      <h3 class="text-lg font-extrabold text-slate-900">Keluar dari Panel Admin?</h3>
-      <p class="text-sm text-slate-500 mt-1.5">Sesi Anda akan diakhiri dan Anda akan kembali ke Halaman Utama.</p>
-      <div class="mt-5 flex items-center gap-2.5">
-        <button type="button" data-close-modal="logoutModal"
-          class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
-          Tetap Masuk
-        </button>
-        <button id="confirmLogoutBtn" type="button"
-          class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
-          <span>Ya, Logout</span>
-        </button>
+  <!-- ================= MODAL: HAPUS RUTE ================= -->
+  <div id="deleteModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-panel w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+      <div class="p-6 space-y-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 id="deleteModalTitle" class="text-lg font-extrabold text-slate-900">Hapus Data Rute?</h2>
+            <p class="text-xs text-slate-500 mt-1">Tindakan ini akan menghapus baris rute secara permanen dari database.</p>
+          </div>
+        </div>
+
+        <div id="deleteSummary" class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-sm space-y-1"></div>
+        <div id="deleteModalError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" data-close-modal="deleteModal"
+            class="modal-close-btn flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+            Batal
+          </button>
+          <button id="confirmDeleteBtn" type="button"
+            class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+            <span>Hapus Permanen</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -506,20 +511,12 @@
   <div id="passwordModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
     <div class="modal-panel w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
       <div class="px-6 pt-6 pb-4 flex items-start justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-brand-soft text-brand flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-            </svg>
-          </div>
-          <div>
-            <h2 id="passwordModalTitle" class="text-lg font-extrabold text-slate-900">Ganti Password Admin</h2>
-            <p class="text-xs text-slate-500">Akun aktif: <span id="pwdModalUsername" class="font-bold text-slate-700">-</span></p>
-          </div>
+        <div>
+          <h2 id="passwordModalTitle" class="text-lg font-extrabold text-slate-900">Ganti Password Admin</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Setelah diubah, semua sesi aktif akan diminta login ulang.</p>
         </div>
         <button type="button" data-close-modal="passwordModal" aria-label="Tutup"
-          class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
+          class="modal-close-btn w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -527,70 +524,37 @@
       </div>
 
       <form id="passwordForm" class="px-6 pb-6 space-y-4" novalidate>
-        <div id="passwordFormError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
+        <div id="pwdDemoBanner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
+          Mode Demo aktif. Penggantian password hanya berlaku ketika terhubung ke backend Live Google Sheets.
+        </div>
+
+        <div id="passwordError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
 
         <div>
-          <label for="fieldOldPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Password Lama *</label>
-          <div class="relative">
-            <input id="fieldOldPassword" type="password" autocomplete="current-password" placeholder="Masukkan password saat ini"
-              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
-            <button type="button" data-toggle-pass="fieldOldPassword" tabindex="-1" aria-label="Tampilkan atau sembunyikan password"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-            </button>
-          </div>
+          <label for="pwdOld" class="block text-xs font-bold text-slate-700 mb-1">Password Lama</label>
+          <input id="pwdOld" type="password" required maxlength="128" autocomplete="current-password" placeholder="Masukkan password saat ini"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition disabled:opacity-60 disabled:cursor-not-allowed" />
         </div>
 
         <div>
-          <label for="fieldNewPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Password Baru *</label>
-          <div class="relative">
-            <input id="fieldNewPassword" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"
-              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
-            <button type="button" data-toggle-pass="fieldNewPassword" tabindex="-1" aria-label="Tampilkan atau sembunyikan password"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-            </button>
-          </div>
-          <div class="mt-2 flex items-center gap-2">
-            <div class="h-1.5 flex-1 rounded-full bg-slate-100 overflow-hidden">
-              <div id="pwdStrengthBar" class="h-full w-0 rounded-full transition-all duration-200"></div>
-            </div>
-            <span id="pwdStrengthText" class="text-[11px] font-semibold text-slate-400 shrink-0">Min. 8 karakter</span>
-          </div>
+          <label for="pwdNew" class="block text-xs font-bold text-slate-700 mb-1">Password Baru</label>
+          <input id="pwdNew" type="password" required maxlength="128" autocomplete="new-password" placeholder="Minimal 8 karakter"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition disabled:opacity-60 disabled:cursor-not-allowed" />
         </div>
 
         <div>
-          <label for="fieldConfirmPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Konfirmasi Password Baru *</label>
-          <div class="relative">
-            <input id="fieldConfirmPassword" type="password" autocomplete="new-password" placeholder="Ulangi password baru"
-              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
-            <button type="button" data-toggle-pass="fieldConfirmPassword" tabindex="-1" aria-label="Tampilkan atau sembunyikan password"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-            </button>
-          </div>
+          <label for="pwdConfirm" class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi Password Baru</label>
+          <input id="pwdConfirm" type="password" required maxlength="128" autocomplete="new-password" placeholder="Ulangi password baru"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition disabled:opacity-60 disabled:cursor-not-allowed" />
         </div>
-
-        <p class="rounded-xl bg-amber-50 border border-amber-200/80 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-amber-800">
-          Huruf besar/kecil dan spasi ikut dihitung. Setelah tersimpan, semua sesi aktif otomatis keluar agar Anda langsung login ulang memakai password baru.
-        </p>
 
         <div class="flex items-center gap-2.5 pt-1">
           <button type="button" data-close-modal="passwordModal"
-            class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+            class="modal-close-btn flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
             Batal
           </button>
-          <button id="passwordSubmitBtn" type="submit"
-            class="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
+          <button id="pwdSubmitBtn" type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
             <span>Simpan Password</span>
           </button>
         </div>
@@ -598,31 +562,45 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: DETAIL RUTE ================= -->
-  <div id="detailModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true">
-    <div class="modal-panel w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
-      <div class="relative aspect-[16/9] bg-slate-100">
-        <img id="detailImg" src="" alt="Pesawat" class="w-full h-full object-cover" />
-        <button type="button" data-close-modal="detailModal" aria-label="Tutup"
-          class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow flex items-center justify-center transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-        <span id="detailBadge" class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide shadow-sm"></span>
+  <!-- ================= MODAL: KONFIRMASI LOGOUT ================= -->
+  <div id="logoutModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+    <div class="modal-panel w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+      <div class="p-6 space-y-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="logoutModalTitle" class="text-lg font-extrabold text-slate-900">Keluar dari Panel Admin?</h2>
+            <p class="text-xs text-slate-500 mt-1">Sesi Anda akan diakhiri dan Anda harus login kembali untuk mengelola jadwal.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" data-close-modal="logoutModal"
+            class="modal-close-btn flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+            Batal
+          </button>
+          <button id="confirmLogoutBtn" type="button"
+            class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+            <span>Ya, Keluar</span>
+          </button>
+        </div>
       </div>
-      <div id="detailBody" class="p-6 space-y-4"></div>
     </div>
   </div>
 
   <!-- ================= TOAST CONTAINER ================= -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+  <div id="toastContainer" aria-live="polite" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2.5rem)] pointer-events-none"></div>
 
   <!-- ================= JAVASCRIPT ================= -->
   <script>
     /**
      * KONFIGURASI BACKEND GOOGLE APPS SCRIPT
-     * Tempel URL Web App yang SAMA dengan index.html.
+     * Tempel URL Web App yang SAMA di index.html dan admin.html.
      * Kosongkan ('') untuk menjalankan Mode Demo lokal.
      */
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwJzKQjSgf2pg3tY_IV6xroE8mnXoOKT-JF18Qcij8K1SWHs3lzyQAlJoj6QF1PBXYc/exec';
@@ -632,6 +610,27 @@
     const STORAGE_ROUTES_KEY = 'haluoleo_demo_routes_v1';
     const STORAGE_META_KEY = 'haluoleo_demo_meta_v1';
     const STORAGE_AUTH_KEY = 'haluoleo_auth_session_v1';
+    const REQUEST_TIMEOUT_MS = 15000;
+    const LOGOUT_TIMEOUT_MS = 3500;
+    const SEARCH_DEBOUNCE_MS = 150;
+    const PREVIEW_DEBOUNCE_MS = 220;
+    const WEEKDAYS_ID = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
+    const ALLOWED_ADMIN_ROLES = ['admin'];
+
+    const FIELD_MAX_LENGTH = {
+      id: 40,
+      origin: 10,
+      destination: 10,
+      via: 15,
+      airline: 80,
+      flight: 30,
+      days: 100,
+      time: 40,
+      statusNote: 300,
+      nexttrip: 20,
+      image: 500,
+      checkin: 500
+    };
 
     const DEFAULT_DEMO_ROUTES = [
       {
@@ -681,166 +680,156 @@
         image: 'images/transnusa.jpg',
         checkin: 'https://www.transnusa.co.id/',
         updatedAt: '2026-12-19T16:15:00.000Z'
-      },
-      {
-        id: 'RT-SEED04',
-        origin: 'KDI',
-        destination: 'CGK',
-        via: '',
-        airline: 'Contoh Maskapai',
-        flight: 'XX-100',
-        days: 'Senin, Rabu, Jumat',
-        time: '10:30 WITA',
-        status: 'Tutup Sementara',
-        statusNote: 'Evaluasi jadwal musiman (data contoh)',
-        nexttrip: '',
-        image: '',
-        checkin: '',
-        updatedAt: '2026-12-17T03:45:00.000Z'
       }
     ];
 
     const STATUS_CONFIG = {
-      'Aktif': {
-        badge: 'AKTIF',
-        pillClass: 'bg-emerald-100 text-emerald-700',
-        chipActive: 'bg-emerald-600 text-white border-emerald-600',
-        priority: 1,
-        noteLabel: 'Catatan Tambahan (Opsional)',
-        notePlaceholder: 'Kosongkan jika beroperasi normal',
-        noteHint: ''
-      },
-      'Aktif Kembali': {
-        badge: 'AKTIF KEMBALI',
-        pillClass: 'bg-teal-100 text-teal-700',
-        chipActive: 'bg-teal-600 text-white border-teal-600',
-        priority: 2,
-        noteLabel: 'Aktif Kembali Sejak (Opsional)',
-        notePlaceholder: 'Contoh: 12 Desember 2026',
-        noteHint: ''
-      },
-      'Perubahan Jadwal': {
-        badge: 'PERUBAHAN JADWAL',
-        pillClass: 'bg-indigo-100 text-indigo-700',
-        chipActive: 'bg-indigo-600 text-white border-indigo-600',
-        priority: 3,
-        noteLabel: 'Detail Perubahan Jadwal (Lama → Baru)',
-        notePlaceholder: 'Contoh: Sebelumnya Setiap Hari 13:00 WITA → Kini Setiap Hari 04:00 WITA',
-        noteHint: 'Isi Hari & Waktu di atas dengan jadwal terbaru, lalu tuliskan perbandingan jadwal lama → jadwal baru di kolom ini.'
-      },
-      'Rute Mendatang': {
-        badge: 'RUTE MENDATANG',
-        pillClass: 'bg-sky-100 text-sky-700',
-        chipActive: 'bg-sky-600 text-white border-sky-600',
-        priority: 4,
-        noteLabel: 'Mulai Beroperasi Tanggal',
-        notePlaceholder: 'Contoh: 7 Januari 2027',
-        noteHint: ''
-      },
-      'Musiman': {
-        badge: 'MUSIMAN',
-        pillClass: 'bg-violet-100 text-violet-700',
-        chipActive: 'bg-violet-600 text-white border-violet-600',
-        priority: 5,
-        noteLabel: 'Periode Musiman (Opsional)',
-        notePlaceholder: 'Contoh: Periode Libur Nataru / Lebaran',
-        noteHint: ''
-      },
-      'Dialihkan': {
-        badge: 'DIALIHKAN',
-        pillClass: 'bg-orange-100 text-orange-700',
-        chipActive: 'bg-orange-600 text-white border-orange-600',
-        priority: 6,
-        noteLabel: 'Keterangan Pengalihan',
-        notePlaceholder: 'Contoh: Transit sementara melalui UPG',
-        noteHint: ''
-      },
-      'Ditunda': {
-        badge: 'DITUNDA',
-        pillClass: 'bg-yellow-100 text-yellow-800',
-        chipActive: 'bg-yellow-600 text-white border-yellow-600',
-        priority: 7,
-        noteLabel: 'Keterangan Penundaan',
-        notePlaceholder: 'Contoh: Pembukaan rute ditunda menunggu jadwal slot terbaru',
-        noteHint: 'Gunakan jika penerbangan atau pembukaan rute masih dijadwalkan ulang dan belum dibatalkan permanen.'
-      },
-      'Tutup Sementara': {
-        badge: 'TUTUP SEMENTARA',
-        pillClass: 'bg-amber-100 text-amber-800',
-        chipActive: 'bg-amber-600 text-white border-amber-600',
-        priority: 8,
-        noteLabel: 'Alasan / Periode Tutup Sementara',
-        notePlaceholder: 'Contoh: Hingga pemberitahuan lebih lanjut',
-        noteHint: ''
-      },
-      'Dibatalkan': {
-        badge: 'DIBATALKAN',
-        pillClass: 'bg-red-600 text-white',
-        chipActive: 'bg-red-600 text-white border-red-600',
-        priority: 9,
-        noteLabel: 'Alasan / Keterangan Pembatalan',
-        notePlaceholder: 'Contoh: Rencana pembukaan rute dibatalkan oleh maskapai',
-        noteHint: 'Gunakan untuk rencana rute yang batal dibuka atau penerbangan yang dibatalkan (berbeda dari Ditunda). Jika nomor penerbangan belum ada, isi "-".'
-      },
-      'Tutup': {
-        badge: 'RUTE DITUTUP',
-        pillClass: 'bg-rose-100 text-rose-700',
-        chipActive: 'bg-rose-600 text-white border-rose-600',
-        priority: 10,
-        noteLabel: 'Dihentikan Sejak Tanggal',
-        notePlaceholder: 'Contoh: 14 September 2024',
-        noteHint: ''
-      }
+      'Aktif': { badge: 'AKTIF', pillClass: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-500', priority: 1 },
+      'Aktif Kembali': { badge: 'AKTIF KEMBALI', pillClass: 'bg-teal-100 text-teal-700', dot: 'bg-teal-500', priority: 2 },
+      'Perubahan Jadwal': { badge: 'PERUBAHAN JADWAL', pillClass: 'bg-indigo-100 text-indigo-700', dot: 'bg-indigo-500', priority: 3 },
+      'Rute Mendatang': { badge: 'RUTE MENDATANG', pillClass: 'bg-sky-100 text-sky-700', dot: 'bg-sky-500', priority: 4 },
+      'Musiman': { badge: 'MUSIMAN', pillClass: 'bg-violet-100 text-violet-700', dot: 'bg-violet-500', priority: 5 },
+      'Dialihkan': { badge: 'DIALIHKAN', pillClass: 'bg-orange-100 text-orange-700', dot: 'bg-orange-500', priority: 6 },
+      'Ditunda': { badge: 'DITUNDA', pillClass: 'bg-yellow-100 text-yellow-800', dot: 'bg-yellow-500', priority: 7 },
+      'Tutup Sementara': { badge: 'TUTUP SEMENTARA', pillClass: 'bg-amber-100 text-amber-800', dot: 'bg-amber-500', priority: 8 },
+      'Dibatalkan': { badge: 'DIBATALKAN', pillClass: 'bg-red-600 text-white', dot: 'bg-red-600', priority: 9 },
+      'Tutup': { badge: 'DITUTUP', pillClass: 'bg-rose-100 text-rose-700', dot: 'bg-rose-500', priority: 10 }
     };
+
+    const ACTIVE_SERVICE_STATUSES = new Set([
+      'Aktif',
+      'Aktif Kembali',
+      'Perubahan Jadwal',
+      'Musiman',
+      'Dialihkan'
+    ]);
 
     const STATUS_LIST = Object.keys(STATUS_CONFIG);
+    const SUBMIT_LOCKED_MODALS = new Set(['routeModal', 'deleteModal', 'passwordModal', 'logoutModal']);
 
     const state = {
+      session: null,
       routes: [],
       lastUpdated: '',
+      loadError: '',
+      isLoading: false,
+      isSubmitting: false,
+      loadRequestSeq: 0,
       clockOffsetMs: 0,
       todayName: '',
-      filterStatus: 'Semua',
+      lastClockMin: -1,
       search: '',
-      sortBy: 'updated',
-      viewMode: 'table',
-      auth: null,
-      deleteTargetId: null
+      filterStatus: 'Semua',
+      filterAirline: 'Semua',
+      sortBy: 'default',
+      editingId: '',
+      deletingId: ''
     };
 
+    let lastFocusedEl = null;
+    let searchDebounceTimer = null;
+    let previewDebounceTimer = null;
+
     /* =========================
-     * UTILITAS WAKTU (WITA)
+     * UTILITAS WAKTU & JADWAL (WITA)
      * ========================= */
 
     function getServerAlignedNow() {
       return new Date(Date.now() + state.clockOffsetMs);
     }
 
+    function getWitaYear(dateObj = getServerAlignedNow()) {
+      return new Intl.DateTimeFormat('en-GB', { timeZone: TIMEZONE, year: 'numeric' }).format(dateObj);
+    }
+
     function getWitaWeekday(dateObj) {
       return new Intl.DateTimeFormat('id-ID', { timeZone: TIMEZONE, weekday: 'long' }).format(dateObj);
     }
 
-    function updateLiveClock() {
-      const now = getServerAlignedNow();
-      document.getElementById('liveClockDay').textContent = new Intl.DateTimeFormat('id-ID', {
-        timeZone: TIMEZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-      }).format(now);
+    function getWitaNowMinutes(dateObj = getServerAlignedNow()) {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(dateObj);
+      const h = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10) % 24;
+      const m = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
+      return h * 60 + m;
+    }
 
-      const timeStr = new Intl.DateTimeFormat('id-ID', {
-        timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-      }).format(now).replace(/\./g, ':');
-      document.getElementById('liveClockTime').textContent = `${timeStr} WITA`;
+    function parseTimeMinutes(timeStr) {
+      const m = String(timeStr || '').match(/(?:^|\D)(\d{1,2})[:.](\d{2})(?!\d)/);
+      if (!m) return 9999;
+      const h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      if (isNaN(h) || isNaN(min) || h < 0 || h > 23 || min < 0 || min > 59) return 9999;
+      return h * 60 + min;
+    }
 
-      const currentDayName = getWitaWeekday(now).toLowerCase();
-      if (state.todayName && state.todayName !== currentDayName) {
-        state.todayName = currentDayName;
-        renderFilterChips();
-        renderRoutes();
-      } else {
-        state.todayName = currentDayName;
+    function isValidTimeText(timeStr) {
+      const s = String(timeStr || '').trim();
+      if (!s) return false;
+      if (s === '-' || /^(tba|belum ditentukan|belum tersedia)$/i.test(s)) return true;
+
+      const timeRe = /(?:^|\D)(\d{1,2})[:.](\d{2})(?!\d)/g;
+      let match;
+      let foundCount = 0;
+      while ((match = timeRe.exec(s)) !== null) {
+        foundCount++;
+        const h = parseInt(match[1], 10);
+        const m = parseInt(match[2], 10);
+        if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return false;
       }
+      return foundCount > 0;
+    }
 
-      renderLastUpdatedBanner();
+    function isActiveService(route) {
+      return ACTIVE_SERVICE_STATUSES.has(route.status);
+    }
+
+    function matchesWeekdayExpression(expr, targetIdx) {
+      if (!expr || targetIdx < 0) return false;
+      if (/\b(?:setiap hari|tiap hari|daily|all days)\b/.test(expr)) return true;
+
+      const targetDay = WEEKDAYS_ID[targetIdx];
+      if (new RegExp(`\\b${targetDay}\\b`).test(expr)) return true;
+
+      const rangeRe = /\b(minggu|senin|selasa|rabu|kamis|jumat|sabtu)\s*(?:-|–|—|s\/d|s\.d\.?|sd|sampai|hingga)\s*(minggu|senin|selasa|rabu|kamis|jumat|sabtu)\b/g;
+      let match;
+      while ((match = rangeRe.exec(expr)) !== null) {
+        const startIdx = WEEKDAYS_ID.indexOf(match[1]);
+        const endIdx = WEEKDAYS_ID.indexOf(match[2]);
+        if (startIdx === -1 || endIdx === -1) continue;
+        if (startIdx <= endIdx) {
+          if (targetIdx >= startIdx && targetIdx <= endIdx) return true;
+        } else {
+          if (targetIdx >= startIdx || targetIdx <= endIdx) return true;
+        }
+      }
+      return false;
+    }
+
+    function operatesOnWeekday(route, targetDayLower) {
+      if (!isActiveService(route)) return false;
+      const daysNorm = String(route.days || '').toLowerCase().replace(/jum['’]at/g, 'jumat');
+      const dayNorm = String(targetDayLower || '').toLowerCase().replace(/jum['’]at/g, 'jumat');
+      const targetIdx = WEEKDAYS_ID.indexOf(dayNorm);
+      if (targetIdx === -1 || !daysNorm) return false;
+
+      const excludedClauses = [];
+      const positiveText = daysNorm.replace(/\b(?:kecuali|selain|tanpa|libur)\s+([^().;|]+)/g, (_, clause) => {
+        excludedClauses.push(clause);
+        return ' ';
+      });
+
+      if (!matchesWeekdayExpression(positiveText, targetIdx)) return false;
+      for (const excl of excludedClauses) {
+        if (matchesWeekdayExpression(excl, targetIdx)) return false;
+      }
+      return true;
+    }
+
+    function operatesToday(route) {
+      const today = state.todayName || getWitaWeekday(getServerAlignedNow()).toLowerCase();
+      return operatesOnWeekday(route, today);
     }
 
     function formatWitaDateTime(isoStr, shortMonth = true) {
@@ -871,6 +860,34 @@
       return '';
     }
 
+    function updateLiveClock() {
+      const now = getServerAlignedNow();
+      document.getElementById('yearNow').textContent = getWitaYear(now);
+      document.getElementById('liveClockDay').textContent = new Intl.DateTimeFormat('id-ID', {
+        timeZone: TIMEZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }).format(now);
+
+      const timeStr = new Intl.DateTimeFormat('id-ID', {
+        timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).format(now).replace(/\./g, ':');
+      document.getElementById('liveClockTime').textContent = `${timeStr} WITA`;
+
+      const currentDayName = getWitaWeekday(now).toLowerCase();
+      const nowMin = getWitaNowMinutes(now);
+      const dayChanged = Boolean(state.todayName && state.todayName !== currentDayName);
+      const minuteChanged = nowMin !== state.lastClockMin;
+      state.todayName = currentDayName;
+
+      if (minuteChanged || dayChanged) {
+        state.lastClockMin = nowMin;
+        renderLastUpdatedBanner();
+        if (state.routes.length) {
+          if (dayChanged) renderStats();
+          renderTable();
+        }
+      }
+    }
+
     function renderLastUpdatedBanner() {
       const el = document.getElementById('lastUpdatedText');
       if (!state.lastUpdated) {
@@ -882,15 +899,17 @@
       el.textContent = rel ? `${formatted} (${rel})` : formatted;
     }
 
-    function operatesToday(route) {
-      if (
-        route.status !== 'Aktif' &&
-        route.status !== 'Aktif Kembali' &&
-        route.status !== 'Perubahan Jadwal'
-      ) return false;
-      const days = String(route.days || '').toLowerCase().replace("jum'at", 'jumat');
-      const today = (state.todayName || getWitaWeekday(getServerAlignedNow()).toLowerCase()).replace("jum'at", 'jumat');
-      return days.includes('setiap hari') || days.includes('daily') || days.includes(today);
+    function formatSyncClock() {
+      return new Intl.DateTimeFormat('id-ID', {
+        timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).format(getServerAlignedNow()).replace(/\./g, ':');
+    }
+
+    function updateSyncFooter(message, isError = false) {
+      const el = document.getElementById('lastSyncText');
+      el.textContent = message;
+      el.classList.toggle('text-rose-600', isError);
+      el.classList.toggle('font-semibold', isError);
     }
 
     /* =========================
@@ -906,28 +925,34 @@
         .replace(/'/g, '&#39;');
     }
 
+    function stripControlChars(val) {
+      return String(val === undefined || val === null ? '' : val).replace(/[\u0000-\u001F\u007F]/g, ' ');
+    }
+
+    function hasFormulaPrefix(val) {
+      return /^[=+@]/.test(String(val || ''));
+    }
+
     function safeUrl(url) {
       const s = String(url || '').trim();
-      return /^https?:\/\//i.test(s) ? s : '';
+      return /^https?:\/\/[^\s<>"]+$/i.test(s) ? s : '';
     }
 
     function safeImgPath(url) {
       const s = String(url || '').trim();
       if (!s) return '';
-      if (/^https?:\/\//i.test(s)) return s;
-      if (/^[a-zA-Z0-9_\-./]+$/.test(s) && !s.includes('..')) return s;
-      return '';
+      if (/^https?:\/\//i.test(s)) return safeUrl(s);
+      if (s.startsWith('//') || s.includes('..')) return '';
+      return /^[a-zA-Z0-9_\-./]+$/.test(s) ? s : '';
     }
 
     function getStatusCfg(status) {
       return STATUS_CONFIG[status] || {
-        badge: String(status || 'INFO').toUpperCase(),
-        pillClass: 'bg-slate-100 text-slate-700',
-        chipActive: 'bg-slate-700 text-white border-slate-700',
+        badge: String(status || 'TIDAK DIKENAL').toUpperCase(),
+        pillClass: 'bg-amber-100 text-amber-900 ring-1 ring-amber-300',
+        dot: 'bg-amber-500',
         priority: 11,
-        noteLabel: 'Catatan Status',
-        notePlaceholder: 'Masukkan keterangan',
-        noteHint: ''
+        isUnknown: true
       };
     }
 
@@ -957,14 +982,47 @@
     }
 
     function handleImgError(img) {
-      if (img.dataset.fallbackDone) return;
+      if (img.dataset.fallbackDone === '1') return;
+      if (img.dataset.currentSrc) {
+        img.dataset.failedSrc = img.dataset.currentSrc;
+      }
       img.dataset.fallbackDone = '1';
       img.src = createPlaneFallbackUri(img.dataset.airline, img.dataset.route);
     }
 
-    function parseTimeMinutes(timeStr) {
-      const m = String(timeStr || '').match(/(\d{1,2})[:.](\d{2})/);
-      return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 9999;
+    // Delegasi error gambar tanpa inline onerror (ramah CSP)
+    document.addEventListener('error', e => {
+      const el = e.target;
+      if (el && el.tagName === 'IMG' && el.dataset.fallbackImg === '1') {
+        handleImgError(el);
+      }
+    }, true);
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error(`Koneksi ke server melebihi batas waktu (${Math.round(timeoutMs / 1000)} detik).`);
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function parseJsonResponse(res) {
+      const text = await res.text();
+      if (!res.ok) {
+        throw new Error(`Server merespons status ${res.status}.`);
+      }
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error('Respons server tidak valid. Pastikan URL deployment Apps Script terbaru aktif.');
+      }
     }
 
     function setBtnLoading(btn, isLoading, loadingText, defaultText) {
@@ -977,6 +1035,88 @@
              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
            </svg><span>${escapeHtml(loadingText)}</span>`
         : `<span>${escapeHtml(defaultText)}</span>`;
+    }
+
+    function setModalCloseDisabled(modalId, disabled) {
+      const modal = document.getElementById(modalId);
+      if (!modal) return;
+      modal.querySelectorAll('.modal-close-btn').forEach(btn => {
+        btn.disabled = disabled;
+        btn.classList.toggle('opacity-50', disabled);
+        btn.classList.toggle('cursor-not-allowed', disabled);
+      });
+    }
+
+    /* =========================
+     * VALIDASI RECORD (SELARAS kode.gs)
+     * ========================= */
+
+    function buildRoutePayload(id, raw) {
+      const clean = v => stripControlChars(v === undefined || v === null ? '' : v).trim();
+      return {
+        id: clean(id),
+        origin: clean(raw.origin || 'KDI').toUpperCase(),
+        destination: clean(raw.destination).toUpperCase(),
+        via: clean(raw.via).toUpperCase(),
+        airline: clean(raw.airline),
+        flight: clean(raw.flight).toUpperCase(),
+        days: clean(raw.days),
+        time: clean(raw.time),
+        status: clean(raw.status),
+        statusNote: clean(raw.statusNote),
+        nexttrip: clean(raw.nexttrip).toUpperCase(),
+        image: clean(raw.image),
+        checkin: clean(raw.checkin)
+      };
+    }
+
+    function validateRouteRecord(r) {
+      if (!r.origin || !r.destination || !r.airline || !r.flight || !r.days || !r.time) {
+        return 'Mohon lengkapi Bandara Asal, Tujuan, Maskapai, Nomor Penerbangan, Hari Operasional, dan Waktu Keberangkatan.';
+      }
+      if (!STATUS_CONFIG[r.status]) {
+        return `Status "${r.status || '(kosong)'}" tidak dikenali sistem. Pilih status resmi dari dropdown sebelum menyimpan.`;
+      }
+
+      const lengthChecks = [
+        ['origin', 'Bandara Asal'],
+        ['destination', 'Tujuan'],
+        ['via', 'Transit/Via'],
+        ['airline', 'Maskapai'],
+        ['flight', 'Nomor Penerbangan'],
+        ['days', 'Hari Operasional'],
+        ['time', 'Waktu Keberangkatan'],
+        ['statusNote', 'Catatan Status'],
+        ['nexttrip', 'Penerbangan Selanjutnya'],
+        ['image', 'Path/URL Foto'],
+        ['checkin', 'URL Check-in']
+      ];
+      for (const [key, label] of lengthChecks) {
+        const val = String(r[key] || '');
+        if (val.length > FIELD_MAX_LENGTH[key]) {
+          return `${label} melebihi batas ${FIELD_MAX_LENGTH[key]} karakter.`;
+        }
+        if (val && hasFormulaPrefix(val)) {
+          return `${label} tidak boleh diawali karakter "=", "+", atau "@".`;
+        }
+      }
+
+      if (!/^[A-Z0-9\s-]{2,10}$/.test(r.origin)) {
+        return 'Kode Bandara Asal tidak valid (gunakan 2–10 huruf/angka/tanda strip).';
+      }
+      if (!/^[A-Z0-9\s-]{2,10}$/.test(r.destination)) {
+        return 'Kode Bandara Tujuan tidak valid (gunakan 2–10 huruf/angka/tanda strip).';
+      }
+      if (!isValidTimeText(r.time)) {
+        return 'Format Waktu Keberangkatan tidak valid. Gunakan jam 00:00–23:59 (contoh: 07:00 WITA) atau "-" jika belum tersedia.';
+      }
+      if (r.image && !safeImgPath(r.image)) {
+        return 'Path/URL foto tidak valid. Untuk file lokal hanya gunakan huruf, angka, "_", "-", ".", dan "/" tanpa spasi atau tanda kurung, atau gunakan URL https://...';
+      }
+      if (r.checkin && !safeUrl(r.checkin)) {
+        return 'URL Check-in harus diawali http:// atau https:// dan tidak boleh mengandung spasi.';
+      }
+      return '';
     }
 
     /* =========================
@@ -1002,7 +1142,7 @@
       toast.innerHTML = `
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">${icons[type] || icons.info}</svg>
         <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
-        <button type="button" class="opacity-75 hover:opacity-100 text-base leading-none pl-1">&times;</button>
+        <button type="button" aria-label="Tutup notifikasi" class="opacity-75 hover:opacity-100 text-base leading-none pl-1">&times;</button>
       `;
       const remove = () => {
         if (!toast.parentNode) return;
@@ -1012,18 +1152,26 @@
       };
       toast.querySelector('button').addEventListener('click', remove);
       container.appendChild(toast);
-      setTimeout(remove, 3600);
+      setTimeout(remove, 3800);
     }
 
     function openModal(id) {
+      if (!document.querySelector('.modal-backdrop.show')) {
+        lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      }
       document.getElementById(id)?.classList.add('show');
       document.body.classList.add('overflow-hidden');
     }
 
-    function closeModal(id) {
+    function closeModal(id, force = false) {
+      if (!force && state.isSubmitting && SUBMIT_LOCKED_MODALS.has(id)) return;
       document.getElementById(id)?.classList.remove('show');
       if (!document.querySelectorAll('.modal-backdrop.show').length) {
         document.body.classList.remove('overflow-hidden');
+        if (lastFocusedEl && lastFocusedEl.isConnected) {
+          lastFocusedEl.focus();
+        }
+        lastFocusedEl = null;
       }
     }
 
@@ -1041,25 +1189,71 @@
     });
 
     /* =========================
-     * API CLIENT (SHEETS / DEMO)
+     * SESI & DEMO STORAGE
      * ========================= */
+
+    function clearStoredSession() {
+      try { localStorage.removeItem(STORAGE_AUTH_KEY); } catch (_) {}
+      state.session = null;
+    }
+
+    function readStoredSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_AUTH_KEY);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        const mode = IS_DEMO ? 'demo' : 'live';
+        const expMs = Date.parse(saved && saved.expiresAt);
+        if (
+          !saved ||
+          typeof saved !== 'object' ||
+          Array.isArray(saved) ||
+          saved.mode !== mode ||
+          typeof saved.token !== 'string' ||
+          !saved.token.trim() ||
+          isNaN(expMs) ||
+          expMs < Date.now()
+        ) {
+          localStorage.removeItem(STORAGE_AUTH_KEY);
+          return null;
+        }
+        return saved;
+      } catch (_) {
+        try { localStorage.removeItem(STORAGE_AUTH_KEY); } catch (_) {}
+        return null;
+      }
+    }
+
+    function forceRedirectToLogin(message = '') {
+      clearStoredSession();
+      if (message) showToast(message, 'warning');
+      setTimeout(() => { window.location.replace('index.html?openLogin=1'); }, message ? 700 : 0);
+    }
 
     function getDemoRoutes() {
       try {
         const raw = localStorage.getItem(STORAGE_ROUTES_KEY);
         if (!raw) {
-          localStorage.setItem(STORAGE_ROUTES_KEY, JSON.stringify(DEFAULT_DEMO_ROUTES));
-          return [...DEFAULT_DEMO_ROUTES];
+          try { localStorage.setItem(STORAGE_ROUTES_KEY, JSON.stringify(DEFAULT_DEMO_ROUTES)); } catch (_) {}
+          return DEFAULT_DEMO_ROUTES.map(r => ({ ...r }));
         }
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('Format demo korup');
+        return parsed;
       } catch (_) {
-        return [...DEFAULT_DEMO_ROUTES];
+        try { localStorage.removeItem(STORAGE_ROUTES_KEY); } catch (_) {}
+        return DEFAULT_DEMO_ROUTES.map(r => ({ ...r }));
       }
     }
 
-    function saveDemoRoutes(list, lastUpdatedIso) {
-      localStorage.setItem(STORAGE_ROUTES_KEY, JSON.stringify(list));
-      localStorage.setItem(STORAGE_META_KEY, JSON.stringify({ lastUpdated: lastUpdatedIso }));
+    function saveDemoRoutes(routes, lastUpdated) {
+      try {
+        localStorage.setItem(STORAGE_ROUTES_KEY, JSON.stringify(routes));
+        localStorage.setItem(STORAGE_META_KEY, JSON.stringify({ lastUpdated }));
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     function getDemoLastUpdated(routes) {
@@ -1067,7 +1261,7 @@
       let latestIso = '';
       try {
         const meta = JSON.parse(localStorage.getItem(STORAGE_META_KEY) || '{}');
-        if (meta.lastUpdated) {
+        if (meta && meta.lastUpdated) {
           const ms = Date.parse(meta.lastUpdated);
           if (!isNaN(ms)) { latestMs = ms; latestIso = meta.lastUpdated; }
         }
@@ -1079,89 +1273,136 @@
       return latestIso;
     }
 
+    function handleDemoPost(payload) {
+      const action = payload && payload.action;
+      if (action === 'verify') {
+        const saved = readStoredSession();
+        if (!saved) return { ok: false, code: 'UNAUTHORIZED', message: 'Sesi demo tidak valid.' };
+        return { ok: true, user: saved.user, serverTime: new Date().toISOString() };
+      }
+      if (action === 'logout') {
+        return { ok: true };
+      }
+      if (action === 'changePassword') {
+        return { ok: false, message: 'Penggantian password tidak tersedia di Mode Demo. Gunakan backend Live Google Sheets.' };
+      }
+      if (action === 'add') {
+        if (!payload.data || typeof payload.data !== 'object') {
+          return { ok: false, message: 'Data rute tidak valid.' };
+        }
+        const id = 'RT-DEMO' + Math.random().toString(16).slice(2, 8).toUpperCase();
+        const updatedAt = new Date().toISOString();
+        const record = { ...buildRoutePayload(id, payload.data), updatedAt };
+        const err = validateRouteRecord(record);
+        if (err) return { ok: false, message: err };
+
+        const routes = getDemoRoutes();
+        routes.push(record);
+        if (!saveDemoRoutes(routes, updatedAt)) {
+          return { ok: false, message: 'Penyimpanan lokal penuh atau diblokir browser.' };
+        }
+        return { ok: true, data: record, lastUpdated: updatedAt };
+      }
+      if (action === 'update') {
+        if (!payload.data || typeof payload.data !== 'object') {
+          return { ok: false, message: 'Data rute tidak valid.' };
+        }
+        const id = stripControlChars(payload.data.id || '').trim();
+        if (!/^[A-Za-z0-9_-]{3,40}$/.test(id)) {
+          return { ok: false, message: 'ID rute tidak valid.' };
+        }
+        const updatedAt = new Date().toISOString();
+        const record = { ...buildRoutePayload(id, payload.data), updatedAt };
+        const err = validateRouteRecord(record);
+        if (err) return { ok: false, message: err };
+
+        const routes = getDemoRoutes();
+        const idx = routes.findIndex(r => String(r.id || '').trim() === id);
+        if (idx === -1) {
+          return { ok: false, message: 'Data rute dengan ID tersebut tidak ditemukan.' };
+        }
+        routes[idx] = record;
+        if (!saveDemoRoutes(routes, updatedAt)) {
+          return { ok: false, message: 'Penyimpanan lokal penuh atau diblokir browser.' };
+        }
+        return { ok: true, data: record, lastUpdated: updatedAt };
+      }
+      if (action === 'delete') {
+        const id = stripControlChars(payload.id || '').trim();
+        if (!/^[A-Za-z0-9_-]{3,40}$/.test(id)) {
+          return { ok: false, message: 'ID rute tidak valid.' };
+        }
+        const routes = getDemoRoutes();
+        const idx = routes.findIndex(r => String(r.id || '').trim() === id);
+        if (idx === -1) {
+          return { ok: false, message: 'Data rute tidak ditemukan atau sudah dihapus.' };
+        }
+        routes.splice(idx, 1);
+        const updatedAt = new Date().toISOString();
+        if (!saveDemoRoutes(routes, updatedAt)) {
+          return { ok: false, message: 'Penyimpanan lokal penuh atau diblokir browser.' };
+        }
+        return { ok: true, deletedId: id, lastUpdated: updatedAt };
+      }
+      return { ok: false, message: 'Action demo tidak dikenali.' };
+    }
+
     async function apiGetRoutes() {
       if (IS_DEMO) {
         const data = getDemoRoutes();
-        return {
-          ok: true,
-          data,
-          lastUpdated: getDemoLastUpdated(data),
-          serverTime: new Date().toISOString()
-        };
+        return { ok: true, data, lastUpdated: getDemoLastUpdated(data), serverTime: new Date().toISOString() };
       }
       const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
-      const res = await fetch(`${APPS_SCRIPT_URL}${sep}action=list&_t=${Date.now()}`, {
+      const res = await fetchWithTimeout(`${APPS_SCRIPT_URL}${sep}action=list&_t=${Date.now()}`, {
         method: 'GET',
         cache: 'no-store'
       });
-      return res.json();
+      return parseJsonResponse(res);
     }
 
-    async function apiPost(payload) {
-      if (IS_DEMO) return handleDemoPost(payload);
-      const res = await fetch(APPS_SCRIPT_URL, {
+    async function apiPost(payload, timeoutMs = REQUEST_TIMEOUT_MS) {
+      if (IS_DEMO) {
+        return handleDemoPost(payload);
+      }
+      const res = await fetchWithTimeout(APPS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
-      });
-      return res.json();
+      }, timeoutMs);
+      return parseJsonResponse(res);
     }
 
-    function handleDemoPost(payload) {
-      if (payload.action === 'verify') {
-        return { ok: Boolean(payload.token?.startsWith('demo-token-')), user: state.auth?.user, serverTime: new Date().toISOString() };
+    function handleAuthErrorIfAny(res) {
+      if (res && (res.code === 'UNAUTHORIZED' || res.code === 'FORBIDDEN')) {
+        forceRedirectToLogin(res.message || 'Sesi tidak valid. Silakan login kembali.');
+        return true;
       }
-      if (payload.action === 'logout') return { ok: true };
-      if (payload.action === 'changePassword') {
-        return {
-          ok: false,
-          message: 'Mode Demo memakai password tetap (haluoleo2026). Isi APPS_SCRIPT_URL untuk mengganti password langsung di Google Sheets.'
-        };
-      }
-
-      const list = getDemoRoutes();
-      const nowIso = new Date().toISOString();
-
-      if (payload.action === 'add') {
-        const id = 'RT-' + Math.random().toString(36).slice(2, 10).toUpperCase();
-        const item = { ...payload.data, id, updatedAt: nowIso };
-        list.unshift(item);
-        saveDemoRoutes(list, nowIso);
-        return { ok: true, data: item, lastUpdated: nowIso };
-      }
-      if (payload.action === 'update') {
-        const idx = list.findIndex(r => r.id === payload.data.id);
-        if (idx === -1) return { ok: false, message: 'Rute tidak ditemukan.' };
-        list[idx] = { ...payload.data, updatedAt: nowIso };
-        saveDemoRoutes(list, nowIso);
-        return { ok: true, data: list[idx], lastUpdated: nowIso };
-      }
-      if (payload.action === 'delete') {
-        saveDemoRoutes(list.filter(r => r.id !== payload.id), nowIso);
-        return { ok: true, deletedId: payload.id, lastUpdated: nowIso };
-      }
-      return { ok: false, message: 'Action demo tidak valid.' };
+      return false;
     }
 
     /* =========================
-     * PROTEKSI AKSES ADMIN
+     * POPULATE & RENDER
      * ========================= */
 
-    function showLockedOverlay() {
-      document.getElementById('adminApp').classList.add('hidden');
-      document.getElementById('adminApp').classList.remove('flex');
-      document.getElementById('authCheckingState').classList.add('hidden');
-      document.getElementById('authLockedState').classList.remove('hidden');
-      document.getElementById('authGuardOverlay').classList.remove('hidden');
+    function initSelectOptions() {
+      const statusFilter = document.getElementById('statusFilter');
+      STATUS_LIST.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st;
+        opt.textContent = st === 'Tutup' ? 'Ditutup' : st;
+        statusFilter.appendChild(opt);
+      });
+
+      const fieldStatus = document.getElementById('fieldStatus');
+      STATUS_LIST.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st;
+        opt.textContent = st === 'Tutup' ? 'Ditutup (Tutup)' : st;
+        fieldStatus.appendChild(opt);
+      });
     }
 
-    function unlockAdminApp() {
-      document.getElementById('authGuardOverlay').classList.add('hidden');
-      const app = document.getElementById('adminApp');
-      app.classList.remove('hidden');
-      app.classList.add('flex');
-      document.getElementById('adminDisplayName').textContent = state.auth?.user?.displayName || 'Admin';
-
+    function updateDbBadge() {
       const badge = document.getElementById('dbBadge');
       badge.className = !IS_DEMO
         ? 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80'
@@ -1171,66 +1412,56 @@
         : '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Mode Demo';
     }
 
-    async function guardAdminAccess() {
-      try {
-        const raw = localStorage.getItem(STORAGE_AUTH_KEY);
-        if (!raw) { showLockedOverlay(); return false; }
-        const saved = JSON.parse(raw);
-        const mode = IS_DEMO ? 'demo' : 'live';
-        if (saved.mode !== mode || !saved.token || Date.parse(saved.expiresAt) < Date.now()) {
-          localStorage.removeItem(STORAGE_AUTH_KEY);
-          showLockedOverlay();
-          return false;
-        }
-        state.auth = saved;
+    function renderAirlineFilterOptions() {
+      const select = document.getElementById('airlineFilter');
+      const map = new Map();
+      state.routes.forEach(r => {
+        const raw = String(r.airline || '').trim();
+        const key = raw.toLowerCase();
+        if (key && !map.has(key)) map.set(key, raw);
+      });
+      const airlines = Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1], 'id'));
 
-        if (!IS_DEMO) {
-          const check = await apiPost({ action: 'verify', token: saved.token });
-          if (!check.ok) {
-            state.auth = null;
-            localStorage.removeItem(STORAGE_AUTH_KEY);
-            showLockedOverlay();
-            return false;
-          }
-          if (check.serverTime) {
-            const srvMs = Date.parse(check.serverTime);
-            if (!isNaN(srvMs)) state.clockOffsetMs = srvMs - Date.now();
-          }
-        }
-        unlockAdminApp();
-        return true;
-      } catch (_) {
-        showLockedOverlay();
-        return false;
+      if (state.filterAirline !== 'Semua' && !map.has(state.filterAirline)) {
+        state.filterAirline = 'Semua';
       }
+
+      select.innerHTML = '<option value="Semua">Semua Maskapai</option>' + airlines
+        .map(([key, label]) => `<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`)
+        .join('');
+      select.value = state.filterAirline;
     }
 
-    function forceExpireSession() {
-      state.auth = null;
-      localStorage.removeItem(STORAGE_AUTH_KEY);
-      document.querySelectorAll('.modal-backdrop.show').forEach(m => m.classList.remove('show'));
-      document.body.classList.remove('overflow-hidden');
-      showLockedOverlay();
-      showToast('Sesi berakhir. Silakan login kembali.', 'warning');
+    function renderAllAfterDataChange() {
+      renderLastUpdatedBanner();
+      renderAirlineFilterOptions();
+      renderStats();
+      renderTable();
     }
 
-    /* =========================
-     * LOAD & RENDER DATA
-     * ========================= */
+    async function loadRoutes(showFeedback = false, isSilent = false) {
+      if (state.isLoading) return;
+      state.isLoading = true;
+      const reqSeq = ++state.loadRequestSeq;
 
-    async function loadRoutes(showFeedback = false) {
       const icon = document.getElementById('refreshIcon');
-      const skeleton = document.getElementById('loadingSkeleton');
-      icon.classList.add('spin-icon');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const loading = document.getElementById('tableLoading');
+
+      if (!isSilent) icon.classList.add('spin-icon');
+      refreshBtn.disabled = true;
+      state.loadError = '';
 
       if (!state.routes.length) {
-        skeleton.classList.remove('hidden');
-        document.getElementById('tableContainer').classList.add('hidden');
-        document.getElementById('cardsGrid').classList.add('hidden');
+        loading.classList.remove('hidden');
+        document.getElementById('tableWrapper').classList.add('hidden');
+        document.getElementById('emptyState').classList.add('hidden');
+        document.getElementById('errorState').classList.add('hidden');
       }
 
       try {
         const res = await apiGetRoutes();
+        if (reqSeq !== state.loadRequestSeq) return;
         if (!res.ok) throw new Error(res.message || 'Gagal memuat data.');
 
         if (res.serverTime) {
@@ -1241,45 +1472,58 @@
         state.routes = Array.isArray(res.data) ? res.data : [];
         state.lastUpdated = res.lastUpdated || getDemoLastUpdated(state.routes);
 
-        const syncTime = new Intl.DateTimeFormat('id-ID', {
-          timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-        }).format(getServerAlignedNow()).replace(/\./g, ':');
+        updateSyncFooter(
+          IS_DEMO
+            ? `Mode Demo lokal • Dicek pukul ${formatSyncClock()} WITA`
+            : `Tersinkron Google Sheets • Dicek pukul ${formatSyncClock()} WITA`,
+          false
+        );
 
-        document.getElementById('lastSyncText').textContent = IS_DEMO
-          ? `Mode Demo lokal • Disinkron pukul ${syncTime} WITA`
-          : `Tersinkron Google Sheets • Disinkron pukul ${syncTime} WITA`;
-
-        if (showFeedback) showToast('Data berhasil disinkronkan.', 'success');
+        if (showFeedback) showToast('Data rute berhasil dimuat ulang.', 'success');
       } catch (err) {
-        showToast('Gagal mengambil data: ' + err.message, 'error');
+        if (reqSeq !== state.loadRequestSeq) return;
+        state.loadError = err.message || 'Tidak dapat terhubung ke server.';
+        updateSyncFooter(
+          state.routes.length
+            ? `Gagal sinkron pukul ${formatSyncClock()} WITA • Menampilkan data terakhir`
+            : `Gagal memuat data pukul ${formatSyncClock()} WITA`,
+          true
+        );
+        if (!isSilent) showToast('Gagal mengambil data: ' + state.loadError, 'error');
       } finally {
+        if (reqSeq !== state.loadRequestSeq) return;
+        state.isLoading = false;
         icon.classList.remove('spin-icon');
-        skeleton.classList.add('hidden');
-        renderLastUpdatedBanner();
-        renderStats();
-        renderFilterChips();
-        renderRoutes();
+        refreshBtn.disabled = false;
+        loading.classList.add('hidden');
+        renderAllAfterDataChange();
       }
     }
 
     function getFilteredRoutes() {
       const q = state.search.trim().toLowerCase();
-      const filtered = state.routes.filter(r => {
-        if (state.filterStatus === 'Hari Ini') {
-          if (!operatesToday(r)) return false;
-        } else if (state.filterStatus !== 'Semua' && r.status !== state.filterStatus) {
+      return state.routes.filter(r => {
+        if (state.filterStatus === 'Hari Ini' && !operatesToday(r)) return false;
+        if (state.filterStatus === 'Layanan Aktif' && !isActiveService(r)) return false;
+        if (
+          state.filterStatus !== 'Semua' &&
+          state.filterStatus !== 'Hari Ini' &&
+          state.filterStatus !== 'Layanan Aktif' &&
+          r.status !== state.filterStatus
+        ) {
+          return false;
+        }
+        if (state.filterAirline !== 'Semua' && String(r.airline || '').trim().toLowerCase() !== state.filterAirline) {
           return false;
         }
         if (!q) return true;
-        const hay = `${r.origin} ${r.destination} ${r.via} ${r.airline} ${r.flight} ${r.days} ${r.nexttrip} ${r.status} ${r.statusNote}`.toLowerCase();
+        const hay = `${r.id} ${r.origin} ${r.destination} ${r.via} ${r.airline} ${r.flight} ${r.days} ${r.time} ${r.status} ${r.statusNote} ${r.nexttrip}`.toLowerCase();
         return hay.includes(q);
-      });
-
-      return filtered.sort((a, b) => {
-        if (state.sortBy === 'updated') return (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0);
+      }).sort((a, b) => {
         if (state.sortBy === 'time') return parseTimeMinutes(a.time) - parseTimeMinutes(b.time);
-        if (state.sortBy === 'airline') return a.airline.localeCompare(b.airline);
-        if (state.sortBy === 'destination') return a.destination.localeCompare(b.destination);
+        if (state.sortBy === 'updated') return (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0);
+        if (state.sortBy === 'airline') return String(a.airline || '').localeCompare(String(b.airline || ''), 'id');
+        if (state.sortBy === 'destination') return String(a.destination || '').localeCompare(String(b.destination || ''), 'id');
         const pa = getStatusCfg(a.status).priority;
         const pb = getStatusCfg(b.status).priority;
         if (pa !== pb) return pa - pb;
@@ -1288,10 +1532,7 @@
     }
 
     function renderStats() {
-      const counts = state.routes.reduce((acc, r) => {
-        acc[r.status] = (acc[r.status] || 0) + 1;
-        return acc;
-      }, {});
+      const counts = state.routes.reduce((acc, r) => { acc[r.status] = (acc[r.status] || 0) + 1; return acc; }, {});
       const todayCount = state.routes.filter(operatesToday).length;
 
       const cards = [
@@ -1302,16 +1543,18 @@
         { label: 'Rute Mendatang', filter: 'Rute Mendatang', value: counts['Rute Mendatang'] || 0, tone: 'text-sky-700', dot: 'bg-sky-500' },
         { label: 'Tutup Sementara', filter: 'Tutup Sementara', value: counts['Tutup Sementara'] || 0, tone: 'text-amber-700', dot: 'bg-amber-500' },
         { label: 'Dibatalkan', filter: 'Dibatalkan', value: counts['Dibatalkan'] || 0, tone: 'text-red-700', dot: 'bg-red-600' },
-        { label: 'Rute Ditutup', filter: 'Tutup', value: counts['Tutup'] || 0, tone: 'text-rose-700', dot: 'bg-rose-500' }
+        { label: 'Ditutup', filter: 'Tutup', value: counts['Tutup'] || 0, tone: 'text-rose-700', dot: 'bg-rose-500' }
       ];
 
       document.getElementById('statsGrid').innerHTML = cards.map(c => {
-        const activeRing = state.filterStatus === c.filter ? 'ring-2 ring-brand border-brand' : 'border-slate-200/80 hover:border-slate-300';
+        const activeRing = state.filterStatus === c.filter
+          ? 'ring-2 ring-brand border-brand'
+          : 'border-slate-200/80 hover:border-slate-300';
         return `
           <button type="button" data-stat-filter="${escapeHtml(c.filter)}"
             class="bg-white rounded-2xl border ${activeRing} p-3.5 text-left shadow-sm transition">
             <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-              <span class="w-2 h-2 rounded-full ${c.dot} shrink-0"></span>
+              <span class="w-2 h-2 rounded-full shrink-0 ${c.dot}"></span>
               <span class="truncate">${escapeHtml(c.label)}</span>
             </div>
             <p class="text-2xl font-extrabold mt-1 ${c.tone}">${c.value}</p>
@@ -1321,549 +1564,582 @@
       document.querySelectorAll('[data-stat-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.filterStatus = btn.dataset.statFilter;
-          renderStats(); renderFilterChips(); renderRoutes();
+          document.getElementById('statusFilter').value = state.filterStatus;
+          renderStats();
+          renderTable();
         });
       });
     }
 
-    function renderFilterChips() {
-      const counts = state.routes.reduce((acc, r) => {
-        acc[r.status] = (acc[r.status] || 0) + 1;
-        return acc;
-      }, {});
-      const todayCount = state.routes.filter(operatesToday).length;
-      const allChips = ['Semua', 'Hari Ini', ...STATUS_LIST];
-
-      document.getElementById('statusChips').innerHTML = allChips.map(st => {
-        const isActive = state.filterStatus === st;
-        const count = st === 'Semua' ? state.routes.length : (st === 'Hari Ini' ? todayCount : (counts[st] || 0));
-        const activeCls = st === 'Semua'
-          ? 'bg-slate-900 text-white border-slate-900'
-          : (st === 'Hari Ini' ? 'bg-brand text-white border-brand' : getStatusCfg(st).chipActive);
-        const cls = isActive ? activeCls : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
-        return `
-          <button type="button" data-chip-filter="${escapeHtml(st)}"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition ${cls}">
-            <span>${escapeHtml(st === 'Tutup' ? 'Ditutup' : st)}</span>
-            <span class="px-1.5 rounded-full text-[10px] ${isActive ? 'bg-white/25' : 'bg-slate-100 text-slate-600'}">${count}</span>
-          </button>`;
-      }).join('');
-
-      document.querySelectorAll('[data-chip-filter]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.filterStatus = btn.dataset.chipFilter;
-          renderStats(); renderFilterChips(); renderRoutes();
-        });
-      });
-    }
-
-    function buildStatusDetailLine(r) {
-      if (r.status === 'Perubahan Jadwal') {
-        const parts = [
-          `<p class="text-[13.5px] leading-snug text-indigo-800 bg-indigo-50 border border-indigo-200/70 rounded-xl px-3 py-2 mt-1">
-            <span class="font-bold">Perubahan jadwal:</span> ${escapeHtml(r.statusNote || 'Jadwal diperbarui, cek hari & waktu terbaru')}
-          </p>`
-        ];
-        if (r.nexttrip) {
-          parts.push(`<p class="text-[14px] text-slate-600 mt-1"><span class="font-bold text-slate-800">Penerbangan Selanjutnya:</span> ${escapeHtml(r.destination)} &rarr; ${escapeHtml(r.nexttrip)}</p>`);
-        }
-        return parts.join('');
-      }
-      if (r.status === 'Dibatalkan') {
-        return `<p class="text-[13.5px] leading-snug text-red-800 bg-red-50 border border-red-200/80 rounded-xl px-3 py-2 mt-1">
-          <span class="font-bold">Dibatalkan:</span> ${escapeHtml(r.statusNote || 'Rencana rute / penerbangan dibatalkan')}
-        </p>`;
-      }
-      if (r.status === 'Ditunda') {
-        return `<p class="text-[13.5px] leading-snug text-yellow-800 bg-yellow-50 border border-yellow-200/80 rounded-xl px-3 py-2 mt-1">
-          <span class="font-bold">Ditunda:</span> ${escapeHtml(r.statusNote || 'Menunggu jadwal slot terbaru')}
-        </p>`;
-      }
-      if (r.status === 'Tutup') {
-        return `<p class="text-[14px] leading-snug text-slate-700 font-semibold">
-          Dihentikan sejak: <span class="font-bold text-slate-900">${escapeHtml(r.statusNote || 'Belum ditentukan')}</span>
-        </p>`;
-      }
-      if (r.status === 'Tutup Sementara') {
-        return `<p class="text-[13.5px] leading-snug text-amber-800 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 mt-1">
-          <span class="font-bold">Ditutup sementara:</span> ${escapeHtml(r.statusNote || 'Hingga pemberitahuan lebih lanjut')}
-        </p>`;
-      }
-      if (r.status === 'Rute Mendatang') {
-        return `<p class="text-[13.5px] leading-snug text-sky-800 bg-sky-50 border border-sky-200/70 rounded-xl px-3 py-2 mt-1">
-          <span class="font-bold">Mulai beroperasi:</span> ${escapeHtml(r.statusNote || 'Segera diumumkan')}
-        </p>`;
-      }
-      const parts = [];
-      if (r.nexttrip) {
-        parts.push(`<p class="text-[14px] text-slate-600"><span class="font-bold text-slate-800">Penerbangan Selanjutnya:</span> ${escapeHtml(r.destination)} &rarr; ${escapeHtml(r.nexttrip)}</p>`);
-      }
-      if (r.statusNote) {
-        parts.push(`<p class="text-[13px] text-slate-500"><span class="font-semibold text-slate-700">Catatan:</span> ${escapeHtml(r.statusNote)}</p>`);
-      }
-      return parts.join('');
-    }
-
-    function renderRoutes() {
-      const list = getFilteredRoutes();
-      const tableContainer = document.getElementById('tableContainer');
-      const grid = document.getElementById('cardsGrid');
-      const emptyState = document.getElementById('emptyState');
-
-      document.getElementById('viewTableBtn').className = state.viewMode === 'table'
-        ? 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-white text-brand shadow-sm transition'
-        : 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
-      document.getElementById('viewCardsBtn').className = state.viewMode === 'cards'
-        ? 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-white text-brand shadow-sm transition'
-        : 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
-
-      if (!list.length) {
-        tableContainer.classList.add('hidden');
-        grid.classList.add('hidden');
-        emptyState.classList.remove('hidden');
+    function renderActiveFilterSummary(list) {
+      const box = document.getElementById('activeFilterSummary');
+      const isFiltered = state.filterStatus !== 'Semua' || state.filterAirline !== 'Semua' || state.search.trim() !== '';
+      if (!isFiltered) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+        box.innerHTML = '';
         return;
       }
-      emptyState.classList.add('hidden');
 
-      if (state.viewMode === 'table') {
-        grid.classList.add('hidden');
-        tableContainer.classList.remove('hidden');
-        renderTable(list);
-      } else {
-        tableContainer.classList.add('hidden');
-        grid.classList.remove('hidden');
-        renderCards(list);
+      const parts = [];
+      if (state.filterStatus !== 'Semua') parts.push(`Status: ${state.filterStatus === 'Tutup' ? 'Ditutup' : state.filterStatus}`);
+      if (state.filterAirline !== 'Semua') {
+        const match = state.routes.find(r => String(r.airline || '').trim().toLowerCase() === state.filterAirline);
+        parts.push(`Maskapai: ${match ? match.airline : state.filterAirline}`);
       }
+      if (state.search.trim()) parts.push(`Kata kunci: "${state.search.trim()}"`);
+
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      box.innerHTML = `
+        <span>Menampilkan <strong class="text-slate-800">${list.length}</strong> dari ${state.routes.length} rute &bull; ${escapeHtml(parts.join(' • '))}</span>
+        <button id="clearFiltersInlineBtn" type="button" class="text-brand hover:underline font-bold">Reset Filter</button>`;
+      document.getElementById('clearFiltersInlineBtn')?.addEventListener('click', resetAllFilters);
     }
 
-    function renderTable(list) {
-      document.getElementById('tableBody').innerHTML = list.map(r => {
-        const cfg = getStatusCfg(r.status);
-        const routeTitle = `${r.origin} – ${r.destination}`;
-        const note = r.statusNote || (r.nexttrip ? `→ ${r.nexttrip}` : '—');
-        const updDate = r.updatedAt ? formatWitaDateTime(r.updatedAt, true) : '—';
-        const updRel = r.updatedAt ? formatRelativeTime(r.updatedAt) : '';
+    function renderTable() {
+      const list = getFilteredRoutes();
+      const wrapper = document.getElementById('tableWrapper');
+      const tbody = document.getElementById('routesTableBody');
+      const empty = document.getElementById('emptyState');
+      const errorState = document.getElementById('errorState');
 
-        return `
-          <tr class="hover:bg-slate-50/70 transition">
-            <td class="py-3 px-4 font-extrabold text-slate-900 whitespace-nowrap">
-              <button type="button" data-detail-id="${escapeHtml(r.id)}" class="hover:text-brand transition">${escapeHtml(routeTitle)}</button>
-              ${r.via ? `<div class="text-[11px] font-semibold text-slate-500">via ${escapeHtml(r.via)}</div>` : ''}
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <div class="font-semibold text-slate-800">${escapeHtml(r.airline)}</div>
-              <div class="text-xs text-slate-500">${escapeHtml(r.flight)}</div>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <div class="font-semibold text-slate-800">${escapeHtml(r.time)}</div>
-              <div class="text-xs text-slate-500">${escapeHtml(r.days)}</div>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase ${cfg.pillClass}">${escapeHtml(cfg.badge)}</span>
-            </td>
-            <td class="py-3 px-4 text-xs text-slate-600 max-w-[240px] truncate" title="${escapeHtml(note)}">${escapeHtml(note)}</td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <div class="text-xs font-semibold text-slate-700">${escapeHtml(updDate)}</div>
-              ${updRel ? `<div class="text-[11px] text-slate-400">${escapeHtml(updRel)}</div>` : ''}
-            </td>
-            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
-              <button type="button" data-edit-id="${escapeHtml(r.id)}"
-                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">Edit</button>
-              <button type="button" data-delete-id="${escapeHtml(r.id)}"
-                class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">Hapus</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      renderActiveFilterSummary(list);
 
-      bindDynamicActions();
-    }
+      if (state.loadError && !state.routes.length) {
+        wrapper.classList.add('hidden');
+        empty.classList.add('hidden');
+        document.getElementById('errorStateMsg').textContent = state.loadError;
+        errorState.classList.remove('hidden');
+        return;
+      }
+      errorState.classList.add('hidden');
 
-    function renderCards(list) {
-      document.getElementById('cardsGrid').innerHTML = list.map(r => {
+      if (!list.length) {
+        tbody.innerHTML = '';
+        wrapper.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      wrapper.classList.remove('hidden');
+
+      const nowMin = getWitaNowMinutes();
+
+      tbody.innerHTML = list.map(r => {
         const cfg = getStatusCfg(r.status);
         const routeTitle = `${r.origin} – ${r.destination}`;
         const imgSrc = safeImgPath(r.image) || createPlaneFallbackUri(r.airline, routeTitle);
-        const updText = r.updatedAt ? formatWitaDateTime(r.updatedAt, true) : '—';
+        const isToday = operatesToday(r);
+        const depMin = parseTimeMinutes(r.time);
+        const isDoneToday = isToday && depMin < 9999 && depMin < nowMin;
+        const checkinUrl = safeUrl(r.checkin);
+        const updatedText = r.updatedAt ? formatWitaDateTime(r.updatedAt, true) : '—';
+
+        // Tampilkan statusNote DAN nexttrip secara bersamaan bila keduanya terisi
+        const noteLines = [];
+        if (r.statusNote) {
+          noteLines.push(`<p class="text-xs text-slate-700 leading-snug max-w-[240px] break-words">${escapeHtml(r.statusNote)}</p>`);
+        }
+        if (r.nexttrip) {
+          noteLines.push(`<p class="text-[11px] font-semibold text-brand">Lanjut: ${escapeHtml(r.destination)} &rarr; ${escapeHtml(r.nexttrip)}</p>`);
+        }
+        const noteCellHtml = noteLines.length
+          ? `<div class="space-y-1">${noteLines.join('')}</div>`
+          : '<span class="text-xs text-slate-400">—</span>';
+
+        const dayBadge = isToday
+          ? (isDoneToday
+              ? '<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">Sudah Terbang</span>'
+              : '<span class="inline-block px-1.5 py-0.5 rounded bg-brand-soft text-brand text-[10px] font-bold">Hari Ini</span>')
+          : '';
 
         return `
-          <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col">
-            <button type="button" data-detail-id="${escapeHtml(r.id)}"
-              class="group relative w-full aspect-[16/9] rounded-xl overflow-hidden bg-slate-100 text-left">
-              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(r.airline)}"
-                data-airline="${escapeHtml(r.airline)}" data-route="${escapeHtml(routeTitle)}"
-                onerror="handleImgError(this)" loading="lazy"
-                class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
-              <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide shadow-sm ${cfg.pillClass}">
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-10 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-200/70">
+                  <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(r.airline)}"
+                    data-airline="${escapeHtml(r.airline)}" data-route="${escapeHtml(routeTitle)}"
+                    data-fallback-img="1" loading="lazy" decoding="async"
+                    class="w-full h-full object-cover" />
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-900 truncate max-w-[150px]">${escapeHtml(r.airline)}</p>
+                  <p class="text-[11px] text-slate-400 font-mono truncate">${escapeHtml(r.id)}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold text-slate-900">${escapeHtml(routeTitle)}</span>
+                ${r.via ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">via ${escapeHtml(r.via)}</span>` : ''}
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.flight)}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="text-xs font-semibold text-slate-800">${escapeHtml(r.days)}</p>
+              <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                <span class="text-xs text-slate-500 tabular-nums">${escapeHtml(r.time)}</span>
+                ${dayBadge}
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wide whitespace-nowrap ${cfg.pillClass}">
                 ${escapeHtml(cfg.badge)}
               </span>
-            </button>
-
-            <div class="mt-4 mb-2 flex items-center gap-2 flex-wrap">
-              <h2 class="text-xl font-extrabold text-slate-900">${escapeHtml(routeTitle)}</h2>
-              ${r.via ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">via ${escapeHtml(r.via)}</span>` : ''}
-            </div>
-
-            <div class="space-y-1 text-[14px] text-slate-600 flex-1">
-              <p><span class="font-bold text-slate-800">Maskapai:</span> ${escapeHtml(r.airline)}</p>
-              <p><span class="font-bold text-slate-800">Nomor:</span> ${escapeHtml(r.flight)}</p>
-              <p><span class="font-bold text-slate-800">Hari:</span> ${escapeHtml(r.days)}</p>
-              <p><span class="font-bold text-slate-800">Waktu:</span> ${escapeHtml(r.time)}</p>
-              ${buildStatusDetailLine(r)}
-            </div>
-
-            <p class="mt-3 text-[11px] text-slate-400">Update: ${escapeHtml(updText)}</p>
-
-            <div class="mt-3 pt-3 border-t border-slate-100 flex items-center gap-2">
-              <button type="button" data-edit-id="${escapeHtml(r.id)}"
-                class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">Edit</button>
-              <button type="button" data-delete-id="${escapeHtml(r.id)}"
-                class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">Hapus</button>
-            </div>
-          </article>
-        `;
+              ${cfg.isUnknown ? '<p class="text-[10px] font-semibold text-amber-700 mt-1">Perlu dipilih ulang</p>' : ''}
+            </td>
+            <td class="py-3.5 px-4">${noteCellHtml}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(updatedText)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-1.5">
+                ${checkinUrl ? `<a href="${escapeHtml(checkinUrl)}" target="_blank" rel="noopener noreferrer" title="Buka tautan check-in" aria-label="Buka tautan check-in ${escapeHtml(routeTitle)}"
+                  class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:border-brand/40 hover:text-brand text-slate-500 inline-flex items-center justify-center transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>` : ''}
+                <button type="button" data-action="edit" data-id="${escapeHtml(r.id)}" title="Edit rute" aria-label="Edit ${escapeHtml(routeTitle)} ${escapeHtml(r.flight)}"
+                  class="px-2.5 py-1.5 rounded-lg bg-brand-soft hover:bg-blue-100 text-brand text-xs font-bold transition">
+                  Edit
+                </button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(r.id)}" title="Hapus rute" aria-label="Hapus ${escapeHtml(routeTitle)} ${escapeHtml(r.flight)}"
+                  class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                  Hapus
+                </button>
+              </div>
+            </td>
+          </tr>`;
       }).join('');
-
-      bindDynamicActions();
     }
 
-    function bindDynamicActions() {
-      document.querySelectorAll('[data-detail-id]').forEach(el => {
-        el.addEventListener('click', () => openDetailModal(el.dataset.detailId));
-      });
-      document.querySelectorAll('[data-edit-id]').forEach(el => {
-        el.addEventListener('click', () => openRouteModal(el.dataset.editId));
-      });
-      document.querySelectorAll('[data-delete-id]').forEach(el => {
-        el.addEventListener('click', () => openDeleteModal(el.dataset.deleteId));
-      });
+    function resetAllFilters() {
+      clearTimeout(searchDebounceTimer);
+      state.search = '';
+      state.filterStatus = 'Semua';
+      state.filterAirline = 'Semua';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('statusFilter').value = 'Semua';
+      document.getElementById('airlineFilter').value = 'Semua';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderStats();
+      renderTable();
     }
 
     /* =========================
-     * MODAL HANDLERS
+     * MODAL ROUTE (ADD / EDIT) & PREVIEW
      * ========================= */
 
-    function openDetailModal(id) {
-      const r = state.routes.find(x => x.id === id);
-      if (!r) return;
-      const cfg = getStatusCfg(r.status);
-      const routeTitle = `${r.origin} – ${r.destination}`;
-      const img = document.getElementById('detailImg');
-      delete img.dataset.fallbackDone;
-      img.dataset.airline = r.airline;
-      img.dataset.route = routeTitle;
-      img.onerror = () => handleImgError(img);
-      img.src = safeImgPath(r.image) || createPlaneFallbackUri(r.airline, routeTitle);
-
-      const badge = document.getElementById('detailBadge');
-      badge.className = `absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide shadow-sm ${cfg.pillClass}`;
-      badge.textContent = cfg.badge;
-
-      const link = safeUrl(r.checkin);
-      const updFull = r.updatedAt ? formatWitaDateTime(r.updatedAt, false) : 'Belum tercatat';
-
-      document.getElementById('detailBody').innerHTML = `
-        <div>
-          <h3 class="text-2xl font-extrabold text-slate-900">${escapeHtml(routeTitle)} ${r.via ? `<span class="text-xs font-bold text-slate-500">via ${escapeHtml(r.via)}</span>` : ''}</h3>
-          <p class="text-sm text-slate-500">${escapeHtml(r.airline)} &bull; ${escapeHtml(r.flight)}</p>
-        </div>
-        <div class="grid grid-cols-2 gap-3 text-sm bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-          <div><p class="text-[11px] font-bold uppercase text-slate-400">Hari</p><p class="font-semibold text-slate-800">${escapeHtml(r.days)}</p></div>
-          <div><p class="text-[11px] font-bold uppercase text-slate-400">Waktu</p><p class="font-semibold text-slate-800">${escapeHtml(r.time)}</p></div>
-        </div>
-        ${buildStatusDetailLine(r)}
-        ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="block w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold text-center transition">Buka Link Check-in</a>` : ''}
-        <p class="text-[11.5px] text-slate-400 text-center">Terakhir diperbarui: ${escapeHtml(updFull)}</p>
-      `;
-      openModal('detailModal');
+    function resetUnknownStatusOption() {
+      const sel = document.getElementById('fieldStatus');
+      sel.querySelectorAll('option[data-unknown-status="1"]').forEach(opt => opt.remove());
+      document.getElementById('unknownStatusWarn').classList.add('hidden');
     }
 
-    function updateRoutePreview() {
-      const status = document.getElementById('fieldStatus').value;
-      const cfg = getStatusCfg(status);
-      document.getElementById('statusNoteLabel').textContent = cfg.noteLabel;
-      document.getElementById('fieldStatusNote').placeholder = cfg.notePlaceholder;
-
-      const hintEl = document.getElementById('statusNoteHint');
-      if (cfg.noteHint) {
-        hintEl.textContent = cfg.noteHint;
-        hintEl.classList.remove('hidden');
-      } else {
-        hintEl.textContent = '';
-        hintEl.classList.add('hidden');
-      }
-
-      const badge = document.getElementById('previewBadge');
-      badge.className = `absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-sm ${cfg.pillClass}`;
-      badge.textContent = cfg.badge;
-
-      const preview = document.getElementById('imagePreview');
+    function updateRoutePreview(immediateImg = false) {
+      const origin = document.getElementById('fieldOrigin').value.trim().toUpperCase() || 'KDI';
+      const dest = document.getElementById('fieldDestination').value.trim().toUpperCase() || '—';
+      const via = document.getElementById('fieldVia').value.trim().toUpperCase();
       const airline = document.getElementById('fieldAirline').value.trim() || 'Maskapai';
-      const routeText = `${document.getElementById('fieldOrigin').value.trim().toUpperCase() || 'KDI'} – ${document.getElementById('fieldDestination').value.trim().toUpperCase() || 'UPG'}`;
-      delete preview.dataset.fallbackDone;
-      preview.dataset.airline = airline;
-      preview.dataset.route = routeText;
-      preview.onerror = () => handleImgError(preview);
-      preview.src = safeImgPath(document.getElementById('fieldImage').value.trim()) || createPlaneFallbackUri(airline, routeText);
+      const flight = document.getElementById('fieldFlight').value.trim().toUpperCase() || '—';
+      const time = document.getElementById('fieldTime').value.trim() || '—';
+      const status = document.getElementById('fieldStatus').value || 'Aktif';
+      const rawImg = document.getElementById('fieldImage').value.trim();
+      const rawCheckin = document.getElementById('fieldCheckin').value.trim();
+
+      const routeTitle = `${origin} – ${dest}`;
+      const cfg = getStatusCfg(status);
+
+      document.getElementById('routePreviewTitle').textContent = via ? `${routeTitle} via ${via}` : routeTitle;
+      document.getElementById('routePreviewMeta').textContent = `${airline} • ${flight} • ${time}`;
+
+      const badge = document.getElementById('routePreviewBadge');
+      badge.className = `absolute top-2 right-2 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase shadow-sm ${cfg.pillClass}`;
+      badge.textContent = cfg.badge;
+
+      const hasHttp = /^http:\/\//i.test(rawImg) || /^http:\/\//i.test(rawCheckin);
+      document.getElementById('httpWarningBox').classList.toggle('hidden', !hasHttp);
+
+      const applyImg = () => {
+        const preview = document.getElementById('routePreviewImg');
+        const validImg = safeImgPath(rawImg);
+
+        preview.dataset.airline = airline;
+        preview.dataset.route = routeTitle;
+        preview.alt = `${airline} ${routeTitle}`;
+
+        if (!validImg) {
+          delete preview.dataset.failedSrc;
+          preview.dataset.currentSrc = '';
+          preview.dataset.fallbackDone = '1';
+          preview.src = createPlaneFallbackUri(airline, routeTitle);
+        } else if (preview.dataset.failedSrc === validImg) {
+          // URL yang gagal sama -> tetap perbarui teks pada fallback SVG
+          preview.dataset.fallbackDone = '1';
+          preview.src = createPlaneFallbackUri(airline, routeTitle);
+        } else if (preview.dataset.currentSrc !== validImg) {
+          delete preview.dataset.fallbackDone;
+          delete preview.dataset.failedSrc;
+          preview.dataset.currentSrc = validImg;
+          preview.src = validImg;
+        } else if (preview.dataset.fallbackDone === '1') {
+          preview.src = createPlaneFallbackUri(airline, routeTitle);
+        }
+      };
+
+      clearTimeout(previewDebounceTimer);
+      if (immediateImg) {
+        applyImg();
+      } else {
+        previewDebounceTimer = setTimeout(applyImg, PREVIEW_DEBOUNCE_MS);
+      }
     }
 
-    function openRouteModal(editId = null) {
+    function openRouteModal(mode, route = null) {
       document.getElementById('routeFormError').classList.add('hidden');
       document.getElementById('routeForm').reset();
+      resetUnknownStatusOption();
 
-      if (editId) {
-        const r = state.routes.find(x => x.id === editId);
-        if (!r) return;
-        document.getElementById('routeModalTitle').textContent = 'Edit Data Rute';
-        document.getElementById('fieldId').value = r.id;
-        document.getElementById('fieldOrigin').value = r.origin;
-        document.getElementById('fieldDestination').value = r.destination;
-        document.getElementById('fieldVia').value = r.via || '';
-        document.getElementById('fieldAirline').value = r.airline;
-        document.getElementById('fieldFlight').value = r.flight;
-        document.getElementById('fieldDays').value = r.days;
-        document.getElementById('fieldTime').value = r.time;
-        document.getElementById('fieldStatus').value = r.status;
-        document.getElementById('fieldStatusNote').value = r.statusNote || '';
-        document.getElementById('fieldNexttrip').value = r.nexttrip || '';
-        document.getElementById('fieldImage').value = r.image || '';
-        document.getElementById('fieldCheckin').value = r.checkin || '';
+      const preview = document.getElementById('routePreviewImg');
+      delete preview.dataset.currentSrc;
+      delete preview.dataset.failedSrc;
+      delete preview.dataset.fallbackDone;
+
+      if (mode === 'edit' && route) {
+        state.editingId = route.id;
+        document.getElementById('routeModalTitle').textContent = 'Edit Rute Penerbangan';
+        document.getElementById('routeModalSubtitle').textContent = `ID: ${route.id}`;
+        document.getElementById('fieldId').value = route.id;
+        document.getElementById('fieldOrigin').value = route.origin || 'KDI';
+        document.getElementById('fieldDestination').value = route.destination || '';
+        document.getElementById('fieldVia').value = route.via || '';
+        document.getElementById('fieldAirline').value = route.airline || '';
+        document.getElementById('fieldFlight').value = route.flight || '';
+        document.getElementById('fieldDays').value = route.days || '';
+        document.getElementById('fieldTime').value = route.time || '';
+        document.getElementById('fieldNexttrip').value = route.nexttrip || '';
+        document.getElementById('fieldStatusNote').value = route.statusNote || '';
+        document.getElementById('fieldImage').value = route.image || '';
+        document.getElementById('fieldCheckin').value = route.checkin || '';
+
+        const sel = document.getElementById('fieldStatus');
+        if (STATUS_CONFIG[route.status]) {
+          sel.value = route.status;
+        } else {
+          // Pertahankan nilai status asing dan beri peringatan agar tidak diam-diam tertimpa 'Aktif'
+          const opt = document.createElement('option');
+          opt.value = route.status || '';
+          opt.dataset.unknownStatus = '1';
+          opt.textContent = `${route.status || '(kosong)'} — tidak dikenali (pilih status resmi)`;
+          sel.insertBefore(opt, sel.firstChild);
+          sel.value = route.status || '';
+          document.getElementById('unknownStatusWarn').classList.remove('hidden');
+        }
+        setBtnLoading(document.getElementById('routeSubmitBtn'), false, '', 'Simpan Perubahan');
       } else {
+        state.editingId = '';
         document.getElementById('routeModalTitle').textContent = 'Tambah Rute Baru';
+        document.getElementById('routeModalSubtitle').textContent = 'Lengkapi detail jadwal penerbangan di bawah ini.';
         document.getElementById('fieldId').value = '';
         document.getElementById('fieldOrigin').value = 'KDI';
         document.getElementById('fieldStatus').value = 'Aktif';
+        setBtnLoading(document.getElementById('routeSubmitBtn'), false, '', 'Simpan Rute');
       }
-      updateRoutePreview();
+
+      setModalCloseDisabled('routeModal', false);
+      updateRoutePreview(true);
       openModal('routeModal');
+      setTimeout(() => document.getElementById('fieldDestination').focus(), 120);
     }
 
-    function openDeleteModal(id) {
-      const r = state.routes.find(x => x.id === id);
-      if (!r) return;
-      state.deleteTargetId = id;
-      document.getElementById('deleteTargetInfo').textContent = `${r.origin} – ${r.destination} • ${r.airline} (${r.flight})`;
+    function openDeleteModal(route) {
+      if (!route) return;
+      state.deletingId = route.id;
+      document.getElementById('deleteModalError').classList.add('hidden');
+      const routeTitle = `${route.origin} – ${route.destination}${route.via ? ' via ' + route.via : ''}`;
+      document.getElementById('deleteSummary').innerHTML = `
+        <p class="font-extrabold text-slate-900">${escapeHtml(routeTitle)}</p>
+        <p class="text-xs text-slate-600">${escapeHtml(route.airline)} &bull; ${escapeHtml(route.flight)} &bull; ${escapeHtml(route.time)}</p>
+        <p class="text-[11px] font-mono text-slate-400">ID: ${escapeHtml(route.id)}</p>`;
+      setBtnLoading(document.getElementById('confirmDeleteBtn'), false, '', 'Hapus Permanen');
+      setModalCloseDisabled('deleteModal', false);
       openModal('deleteModal');
+    }
+
+    function openPasswordModal() {
+      document.getElementById('passwordForm').reset();
+      document.getElementById('passwordError').classList.add('hidden');
+
+      const banner = document.getElementById('pwdDemoBanner');
+      const fields = [document.getElementById('pwdOld'), document.getElementById('pwdNew'), document.getElementById('pwdConfirm')];
+      const submitBtn = document.getElementById('pwdSubmitBtn');
+
+      banner.classList.toggle('hidden', !IS_DEMO);
+      fields.forEach(f => { f.disabled = IS_DEMO; });
+      submitBtn.disabled = IS_DEMO;
+      setBtnLoading(submitBtn, false, '', 'Simpan Password');
+      if (IS_DEMO) submitBtn.disabled = true;
+
+      setModalCloseDisabled('passwordModal', false);
+      openModal('passwordModal');
+      if (!IS_DEMO) {
+        setTimeout(() => document.getElementById('pwdOld').focus(), 120);
+      }
     }
 
     /* =========================
      * EVENT LISTENERS
      * ========================= */
 
-    document.getElementById('yearNow').textContent = new Date().getFullYear();
+    document.getElementById('yearNow').textContent = getWitaYear();
     document.getElementById('refreshBtn').addEventListener('click', () => loadRoutes(true));
-    document.getElementById('addRouteBtn').addEventListener('click', () => openRouteModal(null));
-    document.getElementById('openLogoutBtn').addEventListener('click', () => openModal('logoutModal'));
-    document.getElementById('viewTableBtn').addEventListener('click', () => { state.viewMode = 'table'; renderRoutes(); });
-    document.getElementById('viewCardsBtn').addEventListener('click', () => { state.viewMode = 'cards'; renderRoutes(); });
+    document.getElementById('retryLoadBtn').addEventListener('click', () => loadRoutes(true));
+    document.getElementById('openAddBtn').addEventListener('click', () => openRouteModal('add'));
+    document.getElementById('openPasswordBtn').addEventListener('click', openPasswordModal);
+    document.getElementById('openLogoutBtn').addEventListener('click', () => {
+      setBtnLoading(document.getElementById('confirmLogoutBtn'), false, '', 'Ya, Keluar');
+      setModalCloseDisabled('logoutModal', false);
+      openModal('logoutModal');
+    });
+    document.getElementById('resetFilterBtn').addEventListener('click', resetAllFilters);
 
     document.getElementById('searchInput').addEventListener('input', e => {
-      state.search = e.target.value;
-      renderRoutes();
+      const val = e.target.value;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        state.search = val;
+        renderTable();
+      }, SEARCH_DEBOUNCE_MS);
     });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      clearTimeout(searchDebounceTimer);
+      const inp = document.getElementById('searchInput');
+      inp.value = '';
+      state.search = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderTable();
+      inp.focus();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', e => {
+      state.filterStatus = e.target.value;
+      renderStats();
+      renderTable();
+    });
+
+    document.getElementById('airlineFilter').addEventListener('change', e => {
+      state.filterAirline = e.target.value;
+      renderTable();
+    });
+
     document.getElementById('sortSelect').addEventListener('change', e => {
       state.sortBy = e.target.value;
-      renderRoutes();
-    });
-    document.getElementById('resetFilterBtn').addEventListener('click', () => {
-      state.search = '';
-      state.filterStatus = 'Semua';
-      document.getElementById('searchInput').value = '';
-      renderStats(); renderFilterChips(); renderRoutes();
+      renderTable();
     });
 
-    ['fieldStatus', 'fieldImage', 'fieldAirline', 'fieldOrigin', 'fieldDestination'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateRoutePreview);
-      document.getElementById(id).addEventListener('change', updateRoutePreview);
+    // Delegasi tombol Edit / Hapus pada tabel
+    document.getElementById('routesTableBody').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const route = state.routes.find(r => r.id === btn.dataset.id);
+      if (!route) return;
+      if (btn.dataset.action === 'edit') openRouteModal('edit', route);
+      if (btn.dataset.action === 'delete') openDeleteModal(route);
     });
 
+    // Live preview saat form rute diedit
+    ['fieldOrigin', 'fieldDestination', 'fieldVia', 'fieldAirline', 'fieldFlight', 'fieldTime', 'fieldStatus', 'fieldImage', 'fieldCheckin']
+      .forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener(id === 'fieldStatus' ? 'change' : 'input', () => {
+          if (id === 'fieldStatus' && STATUS_CONFIG[el.value]) {
+            document.getElementById('unknownStatusWarn').classList.add('hidden');
+          }
+          updateRoutePreview(id === 'fieldStatus');
+        });
+      });
+
+    // Submit Tambah / Edit Rute
     document.getElementById('routeForm').addEventListener('submit', async e => {
       e.preventDefault();
+      if (state.isSubmitting) return;
+
       const errBox = document.getElementById('routeFormError');
-      const btn = document.getElementById('routeSubmitBtn');
+      const submitBtn = document.getElementById('routeSubmitBtn');
       errBox.classList.add('hidden');
 
-      const editId = document.getElementById('fieldId').value.trim();
-      const payloadData = {
-        id: editId,
-        origin: document.getElementById('fieldOrigin').value.trim().toUpperCase(),
-        destination: document.getElementById('fieldDestination').value.trim().toUpperCase(),
-        via: document.getElementById('fieldVia').value.trim().toUpperCase(),
-        airline: document.getElementById('fieldAirline').value.trim(),
-        flight: document.getElementById('fieldFlight').value.trim().toUpperCase(),
-        days: document.getElementById('fieldDays').value.trim(),
-        time: document.getElementById('fieldTime').value.trim(),
-        status: document.getElementById('fieldStatus').value,
-        statusNote: document.getElementById('fieldStatusNote').value.trim(),
-        nexttrip: document.getElementById('fieldNexttrip').value.trim().toUpperCase(),
-        image: document.getElementById('fieldImage').value.trim(),
-        checkin: document.getElementById('fieldCheckin').value.trim()
-      };
+      const isEdit = Boolean(state.editingId);
+      const defaultLabel = isEdit ? 'Simpan Perubahan' : 'Simpan Rute';
 
-      if (payloadData.checkin && !/^https?:\/\//i.test(payloadData.checkin)) {
-        errBox.textContent = 'URL Check-in harus diawali http:// atau https://';
+      const payloadData = buildRoutePayload(state.editingId, {
+        origin: document.getElementById('fieldOrigin').value,
+        destination: document.getElementById('fieldDestination').value,
+        via: document.getElementById('fieldVia').value,
+        airline: document.getElementById('fieldAirline').value,
+        flight: document.getElementById('fieldFlight').value,
+        days: document.getElementById('fieldDays').value,
+        time: document.getElementById('fieldTime').value,
+        status: document.getElementById('fieldStatus').value,
+        nexttrip: document.getElementById('fieldNexttrip').value,
+        statusNote: document.getElementById('fieldStatusNote').value.replace(/\r?\n/g, ' '),
+        image: document.getElementById('fieldImage').value,
+        checkin: document.getElementById('fieldCheckin').value
+      });
+
+      const validationErr = validateRouteRecord(payloadData);
+      if (validationErr) {
+        errBox.textContent = validationErr;
         errBox.classList.remove('hidden');
         return;
       }
 
-      setBtnLoading(btn, true, 'Menyimpan...', 'Simpan Rute');
+      state.isSubmitting = true;
+      setModalCloseDisabled('routeModal', true);
+      setBtnLoading(submitBtn, true, 'Menyimpan...', defaultLabel);
+
+      let didClose = false;
       try {
         const res = await apiPost({
-          action: editId ? 'update' : 'add',
-          token: state.auth?.token,
+          action: isEdit ? 'update' : 'add',
+          token: state.session ? state.session.token : '',
           data: payloadData
         });
+
         if (!res.ok) {
-          if (res.code === 'UNAUTHORIZED') { forceExpireSession(); return; }
-          errBox.textContent = res.message || 'Gagal menyimpan rute.';
+          if (handleAuthErrorIfAny(res)) return;
+          errBox.textContent = res.message || 'Gagal menyimpan data rute.';
           errBox.classList.remove('hidden');
           return;
         }
-        if (res.lastUpdated) state.lastUpdated = res.lastUpdated;
-        closeModal('routeModal');
-        showToast(editId ? 'Rute berhasil diperbarui.' : 'Rute baru berhasil ditambahkan.', 'success');
-        await loadRoutes(false);
+
+        // Perbarui state lokal langsung dari respons server agar tidak memicu toast ganda
+        state.loadRequestSeq++;
+        if (res.data) {
+          if (isEdit) {
+            const idx = state.routes.findIndex(r => r.id === res.data.id);
+            if (idx !== -1) state.routes[idx] = res.data;
+            else state.routes.push(res.data);
+          } else {
+            state.routes.push(res.data);
+          }
+        }
+        state.lastUpdated = res.lastUpdated || (res.data && res.data.updatedAt) || new Date().toISOString();
+        updateSyncFooter(
+          IS_DEMO
+            ? `Mode Demo lokal • Disimpan pukul ${formatSyncClock()} WITA`
+            : `Tersinkron Google Sheets • Disimpan pukul ${formatSyncClock()} WITA`,
+          false
+        );
+
+        didClose = true;
+        state.isSubmitting = false;
+        setModalCloseDisabled('routeModal', false);
+        setBtnLoading(submitBtn, false, '', defaultLabel);
+        closeModal('routeModal', true);
+        renderAllAfterDataChange();
+        showToast(isEdit ? 'Perubahan rute berhasil disimpan.' : 'Rute baru berhasil ditambahkan.', 'success');
       } catch (err) {
         errBox.textContent = 'Gagal terhubung ke server: ' + err.message;
         errBox.classList.remove('hidden');
       } finally {
-        setBtnLoading(btn, false, '', 'Simpan Rute');
+        if (!didClose) {
+          state.isSubmitting = false;
+          setModalCloseDisabled('routeModal', false);
+          setBtnLoading(submitBtn, false, '', defaultLabel);
+        }
       }
     });
 
+    // Konfirmasi Hapus Rute
     document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
-      if (!state.deleteTargetId) return;
+      if (state.isSubmitting || !state.deletingId) return;
+
+      const errBox = document.getElementById('deleteModalError');
       const btn = document.getElementById('confirmDeleteBtn');
-      setBtnLoading(btn, true, 'Menghapus...', 'Ya, Hapus');
+      const targetId = state.deletingId;
+      errBox.classList.add('hidden');
+
+      state.isSubmitting = true;
+      setModalCloseDisabled('deleteModal', true);
+      setBtnLoading(btn, true, 'Menghapus...', 'Hapus Permanen');
+
+      let didClose = false;
       try {
         const res = await apiPost({
           action: 'delete',
-          token: state.auth?.token,
-          id: state.deleteTargetId
+          token: state.session ? state.session.token : '',
+          id: targetId
         });
+
         if (!res.ok) {
-          if (res.code === 'UNAUTHORIZED') { forceExpireSession(); return; }
-          showToast(res.message || 'Gagal menghapus rute.', 'error');
+          if (handleAuthErrorIfAny(res)) return;
+          errBox.textContent = res.message || 'Gagal menghapus data rute.';
+          errBox.classList.remove('hidden');
           return;
         }
-        if (res.lastUpdated) state.lastUpdated = res.lastUpdated;
-        closeModal('deleteModal');
+
+        state.loadRequestSeq++;
+        const delId = res.deletedId || targetId;
+        state.routes = state.routes.filter(r => r.id !== delId);
+        state.lastUpdated = res.lastUpdated || new Date().toISOString();
+        updateSyncFooter(
+          IS_DEMO
+            ? `Mode Demo lokal • Diperbarui pukul ${formatSyncClock()} WITA`
+            : `Tersinkron Google Sheets • Diperbarui pukul ${formatSyncClock()} WITA`,
+          false
+        );
+
+        didClose = true;
+        state.deletingId = '';
+        state.isSubmitting = false;
+        setModalCloseDisabled('deleteModal', false);
+        setBtnLoading(btn, false, '', 'Hapus Permanen');
+        closeModal('deleteModal', true);
+        renderAllAfterDataChange();
         showToast('Rute berhasil dihapus.', 'success');
-        await loadRoutes(false);
       } catch (err) {
-        showToast('Gagal menghapus: ' + err.message, 'error');
+        errBox.textContent = 'Gagal terhubung ke server: ' + err.message;
+        errBox.classList.remove('hidden');
       } finally {
-        state.deleteTargetId = null;
-        setBtnLoading(btn, false, '', 'Ya, Hapus');
-      }
-    });
-
-    document.getElementById('confirmLogoutBtn').addEventListener('click', async () => {
-      const btn = document.getElementById('confirmLogoutBtn');
-      setBtnLoading(btn, true, 'Keluar...', 'Ya, Logout');
-      try {
-        if (state.auth?.token) {
-          await apiPost({ action: 'logout', token: state.auth.token }).catch(() => {});
+        if (!didClose) {
+          state.isSubmitting = false;
+          setModalCloseDisabled('deleteModal', false);
+          setBtnLoading(btn, false, '', 'Hapus Permanen');
         }
-      } finally {
-        state.auth = null;
-        localStorage.removeItem(STORAGE_AUTH_KEY);
-        closeModal('logoutModal');
-        showToast('Berhasil logout. Mengalihkan ke Halaman Utama...', 'info');
-        setTimeout(() => { window.location.href = 'index.html'; }, 350);
       }
     });
 
-    /* =========================
-     * GANTI PASSWORD ADMIN
-     * ========================= */
-
-    const EYE_OPEN_PATHS = '<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
-    const EYE_CLOSED_PATHS = '<path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/>';
-
-    function updatePasswordStrength(val) {
-      const bar = document.getElementById('pwdStrengthBar');
-      const txt = document.getElementById('pwdStrengthText');
-      if (!val) {
-        bar.className = 'h-full w-0 rounded-full transition-all duration-200';
-        txt.className = 'text-[11px] font-semibold text-slate-400 shrink-0';
-        txt.textContent = 'Min. 8 karakter';
-        return;
-      }
-      let score = 0;
-      if (val.length >= 8) score++;
-      if (/[a-z]/.test(val)) score++;
-      if (/[A-Z]/.test(val)) score++;
-      if (/\d/.test(val)) score++;
-      if (/[^A-Za-z0-9]/.test(val)) score++;
-
-      if (val.length < 8) {
-        bar.className = 'h-full w-1/5 rounded-full bg-rose-500 transition-all duration-200';
-        txt.className = 'text-[11px] font-semibold text-rose-600 shrink-0';
-        txt.textContent = 'Terlalu pendek';
-      } else if (score <= 2) {
-        bar.className = 'h-full w-2/5 rounded-full bg-rose-500 transition-all duration-200';
-        txt.className = 'text-[11px] font-semibold text-rose-600 shrink-0';
-        txt.textContent = 'Lemah';
-      } else if (score === 3) {
-        bar.className = 'h-full w-3/5 rounded-full bg-amber-500 transition-all duration-200';
-        txt.className = 'text-[11px] font-semibold text-amber-600 shrink-0';
-        txt.textContent = 'Sedang';
-      } else if (score === 4) {
-        bar.className = 'h-full w-4/5 rounded-full bg-sky-500 transition-all duration-200';
-        txt.className = 'text-[11px] font-semibold text-sky-600 shrink-0';
-        txt.textContent = 'Kuat';
-      } else {
-        bar.className = 'h-full w-full rounded-full bg-emerald-500 transition-all duration-200';
-        txt.className = 'text-[11px] font-semibold text-emerald-600 shrink-0';
-        txt.textContent = 'Sangat Kuat';
-      }
-    }
-
-    document.getElementById('openPasswordBtn')?.addEventListener('click', () => {
-      document.getElementById('passwordForm').reset();
-      document.getElementById('passwordFormError').classList.add('hidden');
-      document.getElementById('pwdModalUsername').textContent = state.auth?.user?.username || 'admin';
-      updatePasswordStrength('');
-
-      document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
-        const inp = document.getElementById(btn.dataset.togglePass);
-        if (inp) inp.type = 'password';
-        const svg = btn.querySelector('svg');
-        if (svg) svg.innerHTML = EYE_OPEN_PATHS;
-      });
-
-      openModal('passwordModal');
-      setTimeout(() => document.getElementById('fieldOldPassword').focus(), 120);
-    });
-
-    document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const inp = document.getElementById(btn.dataset.togglePass);
-        if (!inp) return;
-        const isPass = inp.type === 'password';
-        inp.type = isPass ? 'text' : 'password';
-        const svg = btn.querySelector('svg');
-        if (svg) svg.innerHTML = isPass ? EYE_CLOSED_PATHS : EYE_OPEN_PATHS;
-      });
-    });
-
-    document.getElementById('fieldNewPassword')?.addEventListener('input', e => {
-      updatePasswordStrength(e.target.value);
-    });
-
-    document.getElementById('passwordForm')?.addEventListener('submit', async e => {
+    // Submit Ganti Password
+    document.getElementById('passwordForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const errBox = document.getElementById('passwordFormError');
-      const btn = document.getElementById('passwordSubmitBtn');
+      if (state.isSubmitting) return;
+
+      const errBox = document.getElementById('passwordError');
+      const btn = document.getElementById('pwdSubmitBtn');
       errBox.classList.add('hidden');
 
-      const oldPassword = document.getElementById('fieldOldPassword').value;
-      const newPassword = document.getElementById('fieldNewPassword').value;
-      const confirmPassword = document.getElementById('fieldConfirmPassword').value;
+      if (IS_DEMO) {
+        errBox.textContent = 'Penggantian password tidak tersedia di Mode Demo.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      // Jangan di-trim: kode.gs memperlakukan spasi di awal/akhir secara literal
+      const oldPassword = document.getElementById('pwdOld').value;
+      const newPassword = document.getElementById('pwdNew').value;
+      const confirmPassword = document.getElementById('pwdConfirm').value;
 
       if (!oldPassword) {
         errBox.textContent = 'Password lama wajib diisi.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (oldPassword.length > 128 || newPassword.length > 128 || confirmPassword.length > 128) {
+        errBox.textContent = 'Panjang password maksimal 128 karakter.';
         errBox.classList.remove('hidden');
         return;
       }
@@ -1883,42 +2159,125 @@
         return;
       }
 
+      state.isSubmitting = true;
+      setModalCloseDisabled('passwordModal', true);
       setBtnLoading(btn, true, 'Menyimpan...', 'Simpan Password');
+
+      let willRedirect = false;
       try {
         const res = await apiPost({
           action: 'changePassword',
-          token: state.auth?.token,
+          token: state.session ? state.session.token : '',
           oldPassword,
           newPassword,
           confirmPassword
         });
 
         if (!res.ok) {
-          if (res.code === 'UNAUTHORIZED') { forceExpireSession(); return; }
-          errBox.textContent = res.message || 'Gagal memperbarui password.';
+          if (handleAuthErrorIfAny(res)) { willRedirect = true; return; }
+          errBox.textContent = res.message || 'Gagal mengganti password.';
           errBox.classList.remove('hidden');
           return;
         }
 
-        closeModal('passwordModal');
-        showToast('Password berhasil diubah. Silakan login ulang dengan password baru.', 'success');
-        state.auth = null;
-        localStorage.removeItem(STORAGE_AUTH_KEY);
-        setTimeout(() => { window.location.href = 'index.html?openLogin=1'; }, 900);
+        willRedirect = true;
+        clearStoredSession();
+        showToast(res.message || 'Password berhasil diubah. Silakan login ulang.', 'success');
+        setTimeout(() => { window.location.replace('index.html?openLogin=1'); }, 900);
       } catch (err) {
         errBox.textContent = 'Gagal terhubung ke server: ' + err.message;
         errBox.classList.remove('hidden');
       } finally {
-        setBtnLoading(btn, false, '', 'Simpan Password');
+        if (!willRedirect) {
+          state.isSubmitting = false;
+          setModalCloseDisabled('passwordModal', false);
+          setBtnLoading(btn, false, '', 'Simpan Password');
+        }
+      }
+    });
+
+    // Konfirmasi Logout (timeout pendek agar tidak menunggu 15 detik saat offline)
+    document.getElementById('confirmLogoutBtn').addEventListener('click', async () => {
+      if (state.isSubmitting) return;
+      const btn = document.getElementById('confirmLogoutBtn');
+      const token = state.session ? state.session.token : '';
+
+      state.isSubmitting = true;
+      setModalCloseDisabled('logoutModal', true);
+      setBtnLoading(btn, true, 'Keluar...', 'Ya, Keluar');
+
+      try {
+        if (!IS_DEMO && token) {
+          await apiPost({ action: 'logout', token }, LOGOUT_TIMEOUT_MS);
+        }
+      } catch (_) {
+        // Abaikan error jaringan saat logout agar admin tetap bisa keluar lokal
+      } finally {
+        clearStoredSession();
+        window.location.replace('index.html');
       }
     });
 
     /* =========================
-     * INISIALISASI
+     * SINKRONISASI ANTAR TAB
      * ========================= */
+
+    window.addEventListener('storage', e => {
+      if (e.key === null || e.key === STORAGE_AUTH_KEY) {
+        const latest = readStoredSession();
+        if (!latest || (state.session && latest.token !== state.session.token)) {
+          forceRedirectToLogin('Sesi telah berubah atau berakhir di tab lain.');
+          return;
+        }
+      }
+      if (IS_DEMO && (e.key === null || e.key === STORAGE_ROUTES_KEY || e.key === STORAGE_META_KEY)) {
+        loadRoutes(false, true);
+      }
+    });
+
+    /* =========================
+     * INISIALISASI & VERIFIKASI SESI
+     * ========================= */
+
     (async function init() {
-      const allowed = await guardAdminAccess();
-      if (!allowed) return;
+      initSelectOptions();
+      updateDbBadge();
+
+      const saved = readStoredSession();
+      if (!saved) {
+        forceRedirectToLogin();
+        return;
+      }
+      state.session = saved;
+
+      try {
+        const verifyRes = await apiPost({ action: 'verify', token: saved.token });
+        if (!verifyRes.ok) {
+          forceRedirectToLogin(verifyRes.message || 'Sesi telah berakhir. Silakan login kembali.');
+          return;
+        }
+
+        const role = String(verifyRes.user && verifyRes.user.role ? verifyRes.user.role : '').toLowerCase();
+        if (ALLOWED_ADMIN_ROLES.indexOf(role) === -1) {
+          forceRedirectToLogin('Akun Anda tidak memiliki izin akses Panel Admin.');
+          return;
+        }
+
+        if (verifyRes.serverTime) {
+          const srvMs = Date.parse(verifyRes.serverTime);
+          if (!isNaN(srvMs)) state.clockOffsetMs = srvMs - Date.now();
+        }
+
+        const displayName = (verifyRes.user && (verifyRes.user.displayName || verifyRes.user.username)) || 'admin';
+        document.getElementById('adminUserLabel').textContent = displayName;
+      } catch (err) {
+        forceRedirectToLogin('Tidak dapat memverifikasi sesi ke server: ' + err.message);
+        return;
+      }
+
+      document.getElementById('authGuardOverlay').classList.add('hidden');
+      document.getElementById('adminAppShell').classList.remove('hidden');
+
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
       await loadRoutes(false);
