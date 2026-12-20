@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <title>KDI – Bandara Haluoleo | Direktori Rute</title>
 
@@ -61,6 +62,11 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    input[type="search"]::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
     @keyframes toastIn {
       from { opacity: 0; transform: translateX(24px) scale(0.95); }
       to { opacity: 1; transform: translateX(0) scale(1); }
@@ -106,7 +112,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="refreshBtn" type="button" title="Muat Ulang Data"
+        <button id="refreshBtn" type="button" title="Muat Ulang Data" aria-label="Muat Ulang Data"
           class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-brand hover:border-brand/40 transition">
           <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -189,13 +195,19 @@
             fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
           </svg>
-          <input id="searchInput" type="search"
+          <input id="searchInput" type="search" maxlength="100"
             placeholder="Cari rute (UPG, DPS), maskapai (Lion Air), atau no. penerbangan (JT-991)..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+            class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
+          <button id="clearSearchBtn" type="button" aria-label="Hapus pencarian"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
-          <select id="sortSelect"
+          <select id="sortSelect" aria-label="Urutkan penerbangan"
             class="sm:w-56 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm font-medium text-slate-700 transition">
             <option value="default">Urutkan: Status &amp; Prioritas</option>
             <option value="time">Waktu Keberangkatan</option>
@@ -222,12 +234,12 @@
         <div id="statusChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 flex-1"></div>
       </div>
 
-      <div id="airlineFilterRow" class="hidden flex items-center gap-2">
+      <div id="airlineFilterRow" class="hidden items-center gap-2">
         <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400 w-16">Maskapai</span>
         <div id="airlineChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 flex-1"></div>
       </div>
 
-      <div id="activeFilterSummary" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"></div>
+      <div id="activeFilterSummary" class="hidden pt-2 border-t border-slate-100 flex-wrap items-center justify-between gap-2 text-xs text-slate-500"></div>
     </section>
 
     <!-- Loading Skeleton -->
@@ -269,6 +281,22 @@
         Tampilkan Semua Penerbangan
       </button>
     </section>
+
+    <!-- Error State -->
+    <section id="errorState" class="hidden bg-white rounded-2xl border border-rose-200 p-10 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Gagal Memuat Jadwal Penerbangan</h3>
+      <p id="errorStateMsg" class="text-sm text-slate-500 mt-1">Tidak dapat terhubung ke server.</p>
+      <button id="retryLoadBtn" type="button"
+        class="mt-4 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition">
+        Coba Lagi
+      </button>
+    </section>
   </main>
 
   <!-- ================= FOOTER ================= -->
@@ -303,21 +331,21 @@
         </button>
       </div>
 
-      <form id="loginForm" class="px-6 pb-6 space-y-4">
+      <form id="loginForm" class="px-6 pb-6 space-y-4" novalidate>
         <div id="loginError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
 
         <div>
           <label for="loginUsername" class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
-          <input id="loginUsername" type="text" required autocomplete="username" placeholder="Masukkan username"
+          <input id="loginUsername" type="text" required maxlength="64" autocomplete="username" placeholder="Masukkan username"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
         </div>
 
         <div>
           <label for="loginPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
           <div class="relative">
-            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan password"
+            <input id="loginPassword" type="password" required maxlength="128" autocomplete="current-password" placeholder="Masukkan password"
               class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
-            <button id="togglePassBtn" type="button" tabindex="-1"
+            <button id="togglePassBtn" type="button" tabindex="-1" aria-label="Tampilkan atau sembunyikan password"
               class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition">
               <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -346,10 +374,10 @@
   </div>
 
   <!-- ================= MODAL: DETAIL RUTE ================= -->
-  <div id="detailModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true">
+  <div id="detailModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Detail Rute Penerbangan">
     <div class="modal-panel w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
       <div class="relative aspect-[16/9] bg-slate-100">
-        <img id="detailImg" src="" alt="Pesawat" class="w-full h-full object-cover" />
+        <img id="detailImg" alt="Pesawat" data-fallback-img="1" class="w-full h-full object-cover" />
         <button type="button" data-close-modal="detailModal" aria-label="Tutup"
           class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow flex items-center justify-center transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -363,7 +391,7 @@
   </div>
 
   <!-- ================= TOAST CONTAINER ================= -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+  <div id="toastContainer" aria-live="polite" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2.5rem)] pointer-events-none"></div>
 
   <!-- ================= JAVASCRIPT ================= -->
   <script>
@@ -379,6 +407,9 @@
     const STORAGE_ROUTES_KEY = 'haluoleo_demo_routes_v1';
     const STORAGE_META_KEY = 'haluoleo_demo_meta_v1';
     const STORAGE_AUTH_KEY = 'haluoleo_auth_session_v1';
+    const REQUEST_TIMEOUT_MS = 15000;
+    const AUTO_REFRESH_MS = 180000; // 3 menit
+    const SEARCH_DEBOUNCE_MS = 150;
     const URGENT_DEPARTURE_MINUTES = 90;
     const WEEKDAYS_ID = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
 
@@ -430,22 +461,6 @@
         image: 'images/transnusa.jpg',
         checkin: 'https://www.transnusa.co.id/',
         updatedAt: '2026-12-19T16:15:00.000Z'
-      },
-      {
-        id: 'RT-SEED04',
-        origin: 'KDI',
-        destination: 'CGK',
-        via: '',
-        airline: 'Contoh Maskapai',
-        flight: 'XX-100',
-        days: 'Senin, Rabu, Jumat',
-        time: '10:30 WITA',
-        status: 'Tutup Sementara',
-        statusNote: 'Evaluasi jadwal musiman (data contoh)',
-        nexttrip: '',
-        image: '',
-        checkin: '',
-        updatedAt: '2026-12-17T03:45:00.000Z'
       }
     ];
 
@@ -462,21 +477,39 @@
       'Tutup': { badge: 'DITUTUP', pillClass: 'bg-rose-100 text-rose-700', chipActive: 'bg-rose-600 text-white border-rose-600', priority: 10 }
     };
 
+    // Status yang dianggap aktif beroperasi sesuai hari & jam jadwalnya
+    const ACTIVE_SERVICE_STATUSES = new Set([
+      'Aktif',
+      'Aktif Kembali',
+      'Perubahan Jadwal',
+      'Musiman',
+      'Dialihkan'
+    ]);
+
     const STATUS_LIST = Object.keys(STATUS_CONFIG);
 
     const state = {
       routes: [],
       lastUpdated: '',
+      loadError: '',
+      isLoading: false,
+      isSubmitting: false,
+      loadRequestSeq: 0,
+      lastFetchedAt: 0,
       clockOffsetMs: 0,
       todayName: '',
       lastClockMin: -1,
       lastDepartureSnapshotKey: '',
       filterStatus: 'Semua',
       filterAirline: 'Semua',
+      activeUniqueCard: '', // '' | 'dest' | 'airline'
       search: '',
       sortBy: 'default',
       viewMode: 'grouped' // 'grouped' | 'flat'
     };
+
+    let lastFocusedEl = null;
+    let searchDebounceTimer = null;
 
     /* =========================
      * UTILITAS WAKTU & JADWAL (WITA)
@@ -484,6 +517,10 @@
 
     function getServerAlignedNow() {
       return new Date(Date.now() + state.clockOffsetMs);
+    }
+
+    function getWitaYear(dateObj = getServerAlignedNow()) {
+      return new Intl.DateTimeFormat('en-GB', { timeZone: TIMEZONE, year: 'numeric' }).format(dateObj);
     }
 
     function getWitaWeekday(dateObj) {
@@ -500,11 +537,11 @@
     }
 
     function parseTimeMinutes(timeStr) {
-      const m = String(timeStr || '').match(/(\d{1,2})[:.](\d{2})/);
+      const m = String(timeStr || '').match(/(?:^|\D)(\d{1,2})[:.](\d{2})(?!\d)/);
       if (!m) return 9999;
       const h = parseInt(m[1], 10);
       const min = parseInt(m[2], 10);
-      if (h < 0 || h > 23 || min < 0 || min > 59) return 9999;
+      if (isNaN(h) || isNaN(min) || h < 0 || h > 23 || min < 0 || min > 59) return 9999;
       return h * 60 + min;
     }
 
@@ -517,29 +554,30 @@
     }
 
     function isActiveService(route) {
-      return (
-        route.status === 'Aktif' ||
-        route.status === 'Aktif Kembali' ||
-        route.status === 'Perubahan Jadwal'
-      );
+      return ACTIVE_SERVICE_STATUSES.has(route.status);
     }
 
-    function operatesOnWeekday(route, targetDayLower) {
-      if (!isActiveService(route)) return false;
-      const days = String(route.days || '').toLowerCase().replace(/jum['’]at/g, 'jumat');
-      const day = String(targetDayLower || '').toLowerCase().replace(/jum['’]at/g, 'jumat');
-      if (!day) return false;
-      if (days.includes('setiap hari') || days.includes('daily')) return true;
-      if (days.includes(day)) return true;
+    function matchesStatusFilter(route) {
+      if (state.filterStatus === 'Semua') return true;
+      if (state.filterStatus === 'Hari Ini') return operatesToday(route);
+      if (state.filterStatus === 'Layanan Aktif') return isActiveService(route);
+      return route.status === state.filterStatus;
+    }
 
-      // Dukung rentang hari seperti "Senin - Jumat" atau "Jumat s/d Minggu"
-      const targetIdx = WEEKDAYS_ID.indexOf(day);
-      if (targetIdx === -1) return false;
-      const rangeRe = /(minggu|senin|selasa|rabu|kamis|jumat|sabtu)\s*(?:-|–|—|s\/d|sd|sampai|hingga)\s*(minggu|senin|selasa|rabu|kamis|jumat|sabtu)/g;
+    function matchesWeekdayExpression(expr, targetIdx) {
+      if (!expr || targetIdx < 0) return false;
+      if (/\b(?:setiap hari|tiap hari|daily|all days)\b/.test(expr)) return true;
+
+      const targetDay = WEEKDAYS_ID[targetIdx];
+      if (new RegExp(`\\b${targetDay}\\b`).test(expr)) return true;
+
+      // Dukung rentang hari: "Senin - Jumat", "Senin s/d Jumat", "Senin s.d. Jumat", "sampai/hingga"
+      const rangeRe = /\b(minggu|senin|selasa|rabu|kamis|jumat|sabtu)\s*(?:-|–|—|s\/d|s\.d\.?|sd|sampai|hingga)\s*(minggu|senin|selasa|rabu|kamis|jumat|sabtu)\b/g;
       let match;
-      while ((match = rangeRe.exec(days)) !== null) {
+      while ((match = rangeRe.exec(expr)) !== null) {
         const startIdx = WEEKDAYS_ID.indexOf(match[1]);
         const endIdx = WEEKDAYS_ID.indexOf(match[2]);
+        if (startIdx === -1 || endIdx === -1) continue;
         if (startIdx <= endIdx) {
           if (targetIdx >= startIdx && targetIdx <= endIdx) return true;
         } else {
@@ -549,8 +587,29 @@
       return false;
     }
 
+    function operatesOnWeekday(route, targetDayLower) {
+      if (!isActiveService(route)) return false;
+      const daysNorm = String(route.days || '').toLowerCase().replace(/jum['’]at/g, 'jumat');
+      const dayNorm = String(targetDayLower || '').toLowerCase().replace(/jum['’]at/g, 'jumat');
+      const targetIdx = WEEKDAYS_ID.indexOf(dayNorm);
+      if (targetIdx === -1 || !daysNorm) return false;
+
+      // Pisahkan klausa pengecualian seperti "Setiap hari kecuali Minggu" atau "(kecuali Sabtu & Minggu)"
+      const excludedClauses = [];
+      const positiveText = daysNorm.replace(/\b(?:kecuali|selain|tanpa|libur)\s+([^().;|]+)/g, (_, clause) => {
+        excludedClauses.push(clause);
+        return ' ';
+      });
+
+      if (!matchesWeekdayExpression(positiveText, targetIdx)) return false;
+      for (const excl of excludedClauses) {
+        if (matchesWeekdayExpression(excl, targetIdx)) return false;
+      }
+      return true;
+    }
+
     function operatesToday(route) {
-      const today = (state.todayName || getWitaWeekday(getServerAlignedNow()).toLowerCase());
+      const today = state.todayName || getWitaWeekday(getServerAlignedNow()).toLowerCase();
       return operatesOnWeekday(route, today);
     }
 
@@ -655,7 +714,9 @@
           renderNextDepartureStrip(depCtx);
           if (dayChanged) {
             renderStats();
+            renderUniqueStats();
             renderFilterChips();
+            renderAirlineChips();
           }
           renderRoutes(depCtx);
         } else {
@@ -727,6 +788,20 @@
         const pillClass = isUrgent ? 'bg-amber-400 text-slate-950' : 'bg-white text-brand';
         const routeText = `${first.origin} – ${first.destination}${first.via ? ' via ' + first.via : ''}`;
 
+        const sameTimeButtonsHtml = extra > 0
+          ? `<div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="text-sky-100 font-semibold mr-0.5">Semua jadwal jam ${escapeHtml(first.time)}:</span>
+              ${depCtx.nextFlights.map(item => {
+                const fr = item.route;
+                const label = `${fr.origin}–${fr.destination} • ${fr.airline} (${fr.flight})`;
+                return `<button type="button" data-next-detail-id="${escapeHtml(fr.id)}"
+                  class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold transition">
+                  ${escapeHtml(label)}
+                </button>`;
+              }).join('')}
+            </div>`
+          : '';
+
         strip.classList.remove('hidden');
         strip.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
@@ -735,24 +810,29 @@
                 <span class="w-2 h-2 rounded-full ${dotClass} animate-pulse"></span>
                 ${escapeHtml(title)}
               </span>
-              <span class="font-extrabold">${escapeHtml(routeText)}</span>
-              <span class="text-sky-100">${escapeHtml(first.airline)} (${escapeHtml(first.flight)}) &bull; <strong class="text-white">${escapeHtml(first.time)}</strong></span>
-              ${extra > 0 ? `<span class="text-[11px] text-sky-100 font-semibold">(+${extra} lainnya jam sama)</span>` : ''}
+              ${extra > 0
+                ? `<span class="font-extrabold">${depCtx.nextFlights.length} penerbangan pukul ${escapeHtml(first.time)}</span>`
+                : `<span class="font-extrabold">${escapeHtml(routeText)}</span>
+                   <span class="text-sky-100">${escapeHtml(first.airline)} (${escapeHtml(first.flight)}) &bull; <strong class="text-white">${escapeHtml(first.time)}</strong></span>`
+              }
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span data-dep-min="${depCtx.nextMin}" data-dep-mode="banner"
                 class="px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums ${pillClass}">
                 ${escapeHtml(formatCountdown(diff))}
               </span>
-              <button type="button" data-next-detail-id="${escapeHtml(first.id)}"
-                class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-bold transition">
-                Lihat Detail
-              </button>
+              ${extra === 0
+                ? `<button type="button" data-next-detail-id="${escapeHtml(first.id)}"
+                    class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-bold transition">
+                    Lihat Detail
+                  </button>`
+                : ''}
             </div>
-          </div>`;
+          </div>
+          ${sameTimeButtonsHtml}`;
 
-        strip.querySelector('[data-next-detail-id]')?.addEventListener('click', () => {
-          openDetailModal(first.id);
+        strip.querySelectorAll('[data-next-detail-id]').forEach(btn => {
+          btn.addEventListener('click', () => openDetailModal(btn.dataset.nextDetailId));
         });
         return;
       }
@@ -760,7 +840,7 @@
       if (depCtx.totalTodayWithTime > 0 || depCtx.tomorrowFirst) {
         const tf = depCtx.tomorrowFirst ? depCtx.tomorrowFirst.route : null;
         const statusText = depCtx.totalTodayWithTime > 0
-          ? `Seluruh jadwal hari ini telah Terbang (${depCtx.totalTodayWithTime} penerbangan).`
+          ? `Seluruh jadwal hari ini telah terbang (${depCtx.totalTodayWithTime} penerbangan).`
           : 'Tidak ada jadwal penerbangan aktif hari ini.';
         const tomorrowHtml = tf
           ? `<span class="text-sky-100">Besok paling awal: <strong class="text-white">${escapeHtml(tf.origin)} – ${escapeHtml(tf.destination)}</strong> • ${escapeHtml(tf.airline)} (${escapeHtml(tf.flight)}) • <strong class="text-white">${escapeHtml(tf.time)}</strong></span>`
@@ -806,15 +886,15 @@
 
     function safeUrl(url) {
       const s = String(url || '').trim();
-      return /^https?:\/\//i.test(s) ? s : '';
+      return /^https?:\/\/[^\s<>"]+$/i.test(s) ? s : '';
     }
 
     function safeImgPath(url) {
       const s = String(url || '').trim();
       if (!s) return '';
-      if (/^https?:\/\//i.test(s)) return s;
-      if (/^[a-zA-Z0-9_\-./]+$/.test(s) && !s.includes('..')) return s;
-      return '';
+      if (/^https?:\/\//i.test(s)) return safeUrl(s);
+      if (s.startsWith('//') || s.includes('..')) return '';
+      return /^[a-zA-Z0-9_\-./]+$/.test(s) ? s : '';
     }
 
     function getStatusCfg(status) {
@@ -857,6 +937,41 @@
       img.src = createPlaneFallbackUri(img.dataset.airline, img.dataset.route);
     }
 
+    // Delegasi error gambar tanpa inline onerror (ramah CSP)
+    document.addEventListener('error', e => {
+      const el = e.target;
+      if (el && el.tagName === 'IMG' && el.dataset.fallbackImg === '1') {
+        handleImgError(el);
+      }
+    }, true);
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error(`Koneksi ke server melebihi batas waktu (${Math.round(timeoutMs / 1000)} detik).`);
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function parseJsonResponse(res) {
+      const text = await res.text();
+      if (!res.ok) {
+        throw new Error(`Server merespons status ${res.status}.`);
+      }
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error('Respons server tidak valid. Pastikan URL deployment Apps Script terbaru aktif.');
+      }
+    }
+
     function setBtnLoading(btn, isLoading, loadingText, defaultText) {
       btn.disabled = isLoading;
       btn.classList.toggle('opacity-75', isLoading);
@@ -867,6 +982,17 @@
              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
            </svg><span>${escapeHtml(loadingText)}</span>`
         : `<span>${escapeHtml(defaultText)}</span>`;
+    }
+
+    function updateSyncFooter(message, isError = false) {
+      const el = document.getElementById('lastSyncText');
+      el.textContent = message;
+      el.classList.toggle('text-rose-600', isError);
+      el.classList.toggle('font-semibold', isError);
+    }
+
+    function updateClearSearchButton() {
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !document.getElementById('searchInput').value);
     }
 
     /* =========================
@@ -892,7 +1018,7 @@
       toast.innerHTML = `
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">${icons[type] || icons.info}</svg>
         <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
-        <button type="button" class="opacity-75 hover:opacity-100 text-base leading-none pl-1">&times;</button>
+        <button type="button" aria-label="Tutup notifikasi" class="opacity-75 hover:opacity-100 text-base leading-none pl-1">&times;</button>
       `;
       const remove = () => {
         if (!toast.parentNode) return;
@@ -906,14 +1032,22 @@
     }
 
     function openModal(id) {
+      if (!document.querySelector('.modal-backdrop.show')) {
+        lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      }
       document.getElementById(id)?.classList.add('show');
       document.body.classList.add('overflow-hidden');
     }
 
-    function closeModal(id) {
+    function closeModal(id, force = false) {
+      if (!force && state.isSubmitting && id === 'loginModal') return;
       document.getElementById(id)?.classList.remove('show');
       if (!document.querySelectorAll('.modal-backdrop.show').length) {
         document.body.classList.remove('overflow-hidden');
+        if (lastFocusedEl && lastFocusedEl.isConnected) {
+          lastFocusedEl.focus();
+        }
+        lastFocusedEl = null;
       }
     }
 
@@ -938,11 +1072,16 @@
       try {
         const raw = localStorage.getItem(STORAGE_ROUTES_KEY);
         if (!raw) {
-          localStorage.setItem(STORAGE_ROUTES_KEY, JSON.stringify(DEFAULT_DEMO_ROUTES));
+          try {
+            localStorage.setItem(STORAGE_ROUTES_KEY, JSON.stringify(DEFAULT_DEMO_ROUTES));
+          } catch (_) {}
           return [...DEFAULT_DEMO_ROUTES];
         }
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('Format demo tidak valid');
+        return parsed;
       } catch (_) {
+        try { localStorage.removeItem(STORAGE_ROUTES_KEY); } catch (_) {}
         return [...DEFAULT_DEMO_ROUTES];
       }
     }
@@ -952,7 +1091,7 @@
       let latestIso = '';
       try {
         const meta = JSON.parse(localStorage.getItem(STORAGE_META_KEY) || '{}');
-        if (meta.lastUpdated) {
+        if (meta && meta.lastUpdated) {
           const ms = Date.parse(meta.lastUpdated);
           if (!isNaN(ms)) { latestMs = ms; latestIso = meta.lastUpdated; }
         }
@@ -970,11 +1109,11 @@
         return { ok: true, data, lastUpdated: getDemoLastUpdated(data), serverTime: new Date().toISOString() };
       }
       const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
-      const res = await fetch(`${APPS_SCRIPT_URL}${sep}action=list&_t=${Date.now()}`, {
+      const res = await fetchWithTimeout(`${APPS_SCRIPT_URL}${sep}action=list&_t=${Date.now()}`, {
         method: 'GET',
         cache: 'no-store'
       });
-      return res.json();
+      return parseJsonResponse(res);
     }
 
     async function apiLogin(username, password) {
@@ -989,28 +1128,42 @@
         }
         return { ok: false, message: 'Username atau password salah. (Demo: admin / haluoleo2026)' };
       }
-      const res = await fetch(APPS_SCRIPT_URL, {
+      const res = await fetchWithTimeout(APPS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'login', username, password })
       });
-      return res.json();
+      return parseJsonResponse(res);
+    }
+
+    function readStoredSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_AUTH_KEY);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        const mode = IS_DEMO ? 'demo' : 'live';
+        const expMs = Date.parse(saved && saved.expiresAt);
+        if (
+          !saved ||
+          typeof saved !== 'object' ||
+          saved.mode !== mode ||
+          typeof saved.token !== 'string' ||
+          !saved.token.trim() ||
+          isNaN(expMs) ||
+          expMs < Date.now()
+        ) {
+          localStorage.removeItem(STORAGE_AUTH_KEY);
+          return null;
+        }
+        return saved;
+      } catch (_) {
+        try { localStorage.removeItem(STORAGE_AUTH_KEY); } catch (_) {}
+        return null;
+      }
     }
 
     function checkExistingSession() {
-      try {
-        const raw = localStorage.getItem(STORAGE_AUTH_KEY);
-        if (!raw) return false;
-        const saved = JSON.parse(raw);
-        const mode = IS_DEMO ? 'demo' : 'live';
-        if (saved.mode !== mode || !saved.token || Date.parse(saved.expiresAt) < Date.now()) {
-          localStorage.removeItem(STORAGE_AUTH_KEY);
-          return false;
-        }
-        return true;
-      } catch (_) {
-        return false;
-      }
+      return Boolean(readStoredSession());
     }
 
     function updateHeaderAuthButtons() {
@@ -1035,18 +1188,28 @@
      * LOAD & RENDER
      * ========================= */
 
-    async function loadRoutes(showFeedback = false) {
+    async function loadRoutes(showFeedback = false, isSilent = false) {
+      if (state.isLoading) return;
+      state.isLoading = true;
+      const reqSeq = ++state.loadRequestSeq;
+
       const icon = document.getElementById('refreshIcon');
+      const refreshBtn = document.getElementById('refreshBtn');
       const skeleton = document.getElementById('loadingSkeleton');
-      icon.classList.add('spin-icon');
+      if (!isSilent) icon.classList.add('spin-icon');
+      refreshBtn.disabled = true;
+      state.loadError = '';
 
       if (!state.routes.length) {
         skeleton.classList.remove('hidden');
         document.getElementById('cardsContainer').classList.add('hidden');
+        document.getElementById('emptyState').classList.add('hidden');
+        document.getElementById('errorState').classList.add('hidden');
       }
 
       try {
         const res = await apiGetRoutes();
+        if (reqSeq !== state.loadRequestSeq) return;
         if (!res.ok) throw new Error(res.message || 'Gagal memuat data.');
 
         if (res.serverTime) {
@@ -1056,6 +1219,7 @@
 
         state.routes = Array.isArray(res.data) ? res.data : [];
         state.lastUpdated = res.lastUpdated || getDemoLastUpdated(state.routes);
+        state.lastFetchedAt = Date.now();
 
         // Pastikan filter maskapai tetap valid setelah reload
         if (state.filterAirline !== 'Semua') {
@@ -1067,17 +1231,35 @@
           timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
         }).format(getServerAlignedNow()).replace(/\./g, ':');
 
-        document.getElementById('lastSyncText').textContent = IS_DEMO
-          ? `Mode Demo lokal • Dicek pukul ${syncTime} WITA`
-          : `Tersinkron Google Sheets • Dicek pukul ${syncTime} WITA`;
+        updateSyncFooter(
+          IS_DEMO
+            ? `Mode Demo lokal • Dicek pukul ${syncTime} WITA`
+            : `Tersinkron Google Sheets • Dicek pukul ${syncTime} WITA`,
+          false
+        );
 
         if (showFeedback) showToast('Jadwal penerbangan berhasil diperbarui.', 'success');
       } catch (err) {
-        showToast('Gagal mengambil data: ' + err.message, 'error');
+        if (reqSeq !== state.loadRequestSeq) return;
+        state.loadError = err.message || 'Tidak dapat terhubung ke server.';
+
+        const failTime = new Intl.DateTimeFormat('id-ID', {
+          timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(getServerAlignedNow()).replace(/\./g, ':');
+
+        if (state.routes.length) {
+          updateSyncFooter(`Gagal sinkron pukul ${failTime} WITA • Menampilkan data terakhir`, true);
+        } else {
+          updateSyncFooter(`Gagal memuat data pukul ${failTime} WITA`, true);
+        }
+
+        if (!isSilent) showToast('Gagal mengambil data: ' + state.loadError, 'error');
       } finally {
+        if (reqSeq !== state.loadRequestSeq) return;
+        state.isLoading = false;
         icon.classList.remove('spin-icon');
+        refreshBtn.disabled = false;
         skeleton.classList.add('hidden');
-        document.getElementById('cardsContainer').classList.remove('hidden');
 
         const depCtx = computeDepartureContext(state.routes);
         state.lastClockMin = depCtx.nowMin;
@@ -1096,11 +1278,7 @@
     function getFilteredRoutes() {
       const q = state.search.trim().toLowerCase();
       const filtered = state.routes.filter(r => {
-        if (state.filterStatus === 'Hari Ini') {
-          if (!operatesToday(r)) return false;
-        } else if (state.filterStatus !== 'Semua' && r.status !== state.filterStatus) {
-          return false;
-        }
+        if (!matchesStatusFilter(r)) return false;
         if (state.filterAirline !== 'Semua') {
           if (String(r.airline || '').trim().toLowerCase() !== state.filterAirline) return false;
         }
@@ -1137,7 +1315,9 @@
       ];
 
       document.getElementById('statsGrid').innerHTML = cards.map(c => {
-        const activeRing = state.filterStatus === c.filter ? 'ring-2 ring-brand border-brand' : 'border-slate-200/80 hover:border-slate-300';
+        const activeRing = !state.activeUniqueCard && state.filterStatus === c.filter
+          ? 'ring-2 ring-brand border-brand'
+          : 'border-slate-200/80 hover:border-slate-300';
         return `
           <button type="button" data-stat-filter="${escapeHtml(c.filter)}"
             class="bg-white rounded-2xl border ${activeRing} p-3.5 text-left shadow-sm transition">
@@ -1151,9 +1331,12 @@
 
       document.querySelectorAll('[data-stat-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
+          state.activeUniqueCard = '';
           state.filterStatus = btn.dataset.statFilter;
           renderStats();
+          renderUniqueStats();
           renderFilterChips();
+          renderAirlineChips();
           renderRoutes();
         });
       });
@@ -1192,9 +1375,16 @@
       if (upcomingOnlyCount > 0) destMetaParts.push(`${upcomingOnlyCount} mendatang`);
       if (closedOnlyCount > 0) destMetaParts.push(`${closedOnlyCount} nonaktif/arsip`);
 
+      const destRing = state.activeUniqueCard === 'dest'
+        ? 'ring-2 ring-emerald-500 border-emerald-500'
+        : 'border-slate-200/80 hover:border-emerald-300';
+      const airRing = state.activeUniqueCard === 'airline'
+        ? 'ring-2 ring-brand border-brand'
+        : 'border-slate-200/80 hover:border-brand/40';
+
       document.getElementById('uniqueStatsGrid').innerHTML = `
         <button type="button" data-unique-action="dest"
-          class="bg-white rounded-2xl border border-slate-200/80 hover:border-emerald-300 p-4 text-left shadow-sm transition flex items-start justify-between gap-3">
+          class="bg-white rounded-2xl border ${destRing} p-4 text-left shadow-sm transition flex items-start justify-between gap-3">
           <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Rute (Destinasi Unik Aktif)</p>
             <div class="flex items-baseline gap-2 mt-1 flex-wrap">
@@ -1214,7 +1404,7 @@
         </button>
 
         <button type="button" data-unique-action="airline"
-          class="bg-white rounded-2xl border border-slate-200/80 hover:border-brand/40 p-4 text-left shadow-sm transition flex items-start justify-between gap-3">
+          class="bg-white rounded-2xl border ${airRing} p-4 text-left shadow-sm transition flex items-start justify-between gap-3">
           <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-wider text-brand">Maskapai Aktif (Unik)</p>
             <div class="flex items-baseline gap-2 mt-1 flex-wrap">
@@ -1234,10 +1424,16 @@
 
       document.querySelectorAll('[data-unique-action]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.filterStatus = 'Aktif';
+          clearTimeout(searchDebounceTimer);
+          state.search = '';
+          document.getElementById('searchInput').value = '';
+          updateClearSearchButton();
+          state.filterStatus = 'Layanan Aktif';
           state.filterAirline = 'Semua';
+          state.activeUniqueCard = btn.dataset.uniqueAction;
           if (btn.dataset.uniqueAction === 'dest') state.viewMode = 'grouped';
           renderStats();
+          renderUniqueStats();
           renderFilterChips();
           renderAirlineChips();
           renderRoutes();
@@ -1248,14 +1444,19 @@
     function renderFilterChips() {
       const counts = state.routes.reduce((acc, r) => { acc[r.status] = (acc[r.status] || 0) + 1; return acc; }, {});
       const todayCount = state.routes.filter(operatesToday).length;
-      const allChips = ['Semua', 'Hari Ini', ...STATUS_LIST];
+      const activeServiceCount = state.routes.filter(isActiveService).length;
+      const allChips = ['Semua', 'Hari Ini', 'Layanan Aktif', ...STATUS_LIST];
 
       document.getElementById('statusChips').innerHTML = allChips.map(st => {
         const isActive = state.filterStatus === st;
-        const count = st === 'Semua' ? state.routes.length : (st === 'Hari Ini' ? todayCount : (counts[st] || 0));
+        const count = st === 'Semua'
+          ? state.routes.length
+          : (st === 'Hari Ini' ? todayCount : (st === 'Layanan Aktif' ? activeServiceCount : (counts[st] || 0)));
         const activeCls = st === 'Semua'
           ? 'bg-slate-900 text-white border-slate-900'
-          : (st === 'Hari Ini' ? 'bg-brand text-white border-brand' : getStatusCfg(st).chipActive);
+          : (st === 'Hari Ini'
+              ? 'bg-brand text-white border-brand'
+              : (st === 'Layanan Aktif' ? 'bg-emerald-700 text-white border-emerald-700' : getStatusCfg(st).chipActive));
         const cls = isActive ? activeCls : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
         return `
           <button type="button" data-chip-filter="${escapeHtml(st)}"
@@ -1267,9 +1468,12 @@
 
       document.querySelectorAll('[data-chip-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
+          state.activeUniqueCard = '';
           state.filterStatus = btn.dataset.chipFilter;
           renderStats();
+          renderUniqueStats();
           renderFilterChips();
+          renderAirlineChips();
           renderRoutes();
         });
       });
@@ -1278,9 +1482,10 @@
     function renderAirlineChips() {
       const row = document.getElementById('airlineFilterRow');
       const container = document.getElementById('airlineChips');
+      const statusMatchedRoutes = state.routes.filter(matchesStatusFilter);
       const map = new Map();
 
-      state.routes.forEach(r => {
+      statusMatchedRoutes.forEach(r => {
         const raw = String(r.airline || '').trim();
         const key = raw.toLowerCase();
         if (!key) return;
@@ -1288,15 +1493,25 @@
         map.get(key).count += 1;
       });
 
+      // Pertahankan chip maskapai yang sedang dipilih meski hitungan pada status ini 0
+      if (state.filterAirline !== 'Semua' && !map.has(state.filterAirline)) {
+        const found = state.routes.find(r => String(r.airline || '').trim().toLowerCase() === state.filterAirline);
+        if (found) {
+          map.set(state.filterAirline, { key: state.filterAirline, label: String(found.airline).trim(), count: 0 });
+        }
+      }
+
       const airlines = Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'id'));
       if (!airlines.length) {
         row.classList.add('hidden');
+        row.classList.remove('flex');
         container.innerHTML = '';
         return;
       }
       row.classList.remove('hidden');
+      row.classList.add('flex');
 
-      const chips = [{ key: 'Semua', label: 'Semua', count: state.routes.length }, ...airlines];
+      const chips = [{ key: 'Semua', label: 'Semua', count: statusMatchedRoutes.length }, ...airlines];
       container.innerHTML = chips.map(item => {
         const isActive = state.filterAirline === item.key;
         const activeCls = item.key === 'Semua'
@@ -1313,7 +1528,9 @@
 
       document.querySelectorAll('[data-airline-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
+          state.activeUniqueCard = '';
           state.filterAirline = btn.dataset.airlineFilter;
+          renderUniqueStats();
           renderAirlineChips();
           renderRoutes();
         });
@@ -1471,7 +1688,7 @@
             class="group relative w-full aspect-[16/9] rounded-xl overflow-hidden bg-slate-100 text-left focus:outline-none focus:ring-2 focus:ring-brand/40">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(r.airline)} ${escapeHtml(routeTitle)}"
               data-airline="${escapeHtml(r.airline)}" data-route="${escapeHtml(routeTitle)}"
-              onerror="handleImgError(this)" loading="lazy"
+              data-fallback-img="1" loading="lazy" decoding="async"
               class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
             <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide shadow-sm ${cfg.pillClass}">
               ${escapeHtml(cfg.badge)}
@@ -1508,6 +1725,7 @@
       const isFiltered = state.filterStatus !== 'Semua' || state.filterAirline !== 'Semua' || state.search.trim() !== '';
       if (!isFiltered) {
         box.classList.add('hidden');
+        box.classList.remove('flex');
         box.innerHTML = '';
         return;
       }
@@ -1522,6 +1740,7 @@
       if (state.search.trim()) parts.push(`Kata kunci: "${state.search.trim()}"`);
 
       box.classList.remove('hidden');
+      box.classList.add('flex');
       box.innerHTML = `
         <span>Menampilkan <strong class="text-slate-800">${list.length}</strong> dari ${state.routes.length} penerbangan (<strong class="text-slate-800">${uniqueRouteCount}</strong> rute) &bull; ${escapeHtml(parts.join(' • '))}</span>
         <button id="clearFiltersInlineBtn" type="button" class="text-brand hover:underline font-bold">Reset Filter</button>`;
@@ -1534,6 +1753,7 @@
       const list = getFilteredRoutes();
       const container = document.getElementById('cardsContainer');
       const emptyState = document.getElementById('emptyState');
+      const errorState = document.getElementById('errorState');
 
       document.getElementById('viewGroupedBtn').className = state.viewMode === 'grouped'
         ? 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-white text-brand shadow-sm transition'
@@ -1543,6 +1763,16 @@
         : 'flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
 
       renderActiveFilterSummary(list);
+
+      if (state.loadError && !state.routes.length) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        emptyState.classList.add('hidden');
+        document.getElementById('errorStateMsg').textContent = state.loadError;
+        errorState.classList.remove('hidden');
+        return;
+      }
+      errorState.classList.add('hidden');
 
       if (!list.length) {
         container.innerHTML = '';
@@ -1580,12 +1810,22 @@
       });
 
       const getMinPriority = items => Math.min(...items.map(x => getStatusCfg(x.status).priority));
-      const getMinTime = items => Math.min(...items.map(x => parseTimeMinutes(x.time)));
+      const hasActiveItem = items => items.some(isActiveService);
+      // Prioritaskan jam dari penerbangan aktif agar arsip Tutup/Dibatalkan tidak menggeser urutan grup
+      const getEffectiveMinTime = items => {
+        const activeTimes = items.filter(isActiveService).map(x => parseTimeMinutes(x.time)).filter(t => t < 9999);
+        if (activeTimes.length) return Math.min(...activeTimes);
+        const allTimes = items.map(x => parseTimeMinutes(x.time));
+        return Math.min(...allTimes);
+      };
       const getMaxUpdated = items => Math.max(...items.map(x => Date.parse(x.updatedAt || '') || 0));
 
       const groups = Array.from(groupMap.values()).sort((a, b) => {
         if (state.sortBy === 'time') {
-          return getMinTime(a.items) - getMinTime(b.items) || a.destination.localeCompare(b.destination);
+          const aActive = hasActiveItem(a.items) ? 0 : 1;
+          const bActive = hasActiveItem(b.items) ? 0 : 1;
+          if (aActive !== bActive) return aActive - bActive;
+          return getEffectiveMinTime(a.items) - getEffectiveMinTime(b.items) || a.destination.localeCompare(b.destination);
         }
         if (state.sortBy === 'updated') {
           return getMaxUpdated(b.items) - getMaxUpdated(a.items);
@@ -1599,7 +1839,7 @@
         const pa = getMinPriority(a.items);
         const pb = getMinPriority(b.items);
         if (pa !== pb) return pa - pb;
-        return getMinTime(a.items) - getMinTime(b.items) || a.destination.localeCompare(b.destination);
+        return getEffectiveMinTime(a.items) - getEffectiveMinTime(b.items) || a.destination.localeCompare(b.destination);
       });
 
       return groups.map(g => {
@@ -1645,7 +1885,7 @@
       delete img.dataset.fallbackDone;
       img.dataset.airline = r.airline;
       img.dataset.route = routeTitle;
-      img.onerror = () => handleImgError(img);
+      img.alt = `${r.airline} ${routeTitle}`;
       img.src = safeImgPath(r.image) || createPlaneFallbackUri(r.airline, routeTitle);
 
       const badge = document.getElementById('detailBadge');
@@ -1681,11 +1921,15 @@
     }
 
     function resetAllFilters() {
+      clearTimeout(searchDebounceTimer);
       state.search = '';
       state.filterStatus = 'Semua';
       state.filterAirline = 'Semua';
+      state.activeUniqueCard = '';
       document.getElementById('searchInput').value = '';
+      updateClearSearchButton();
       renderStats();
+      renderUniqueStats();
       renderFilterChips();
       renderAirlineChips();
       renderRoutes();
@@ -1695,60 +1939,135 @@
      * EVENT LISTENERS
      * ========================= */
 
-    document.getElementById('yearNow').textContent = new Date().getFullYear();
+    document.getElementById('yearNow').textContent = getWitaYear();
     document.getElementById('refreshBtn').addEventListener('click', () => loadRoutes(true));
+    document.getElementById('retryLoadBtn').addEventListener('click', () => loadRoutes(true));
     document.getElementById('openLoginBtn').addEventListener('click', () => {
       document.getElementById('loginError').classList.add('hidden');
       document.getElementById('loginForm').reset();
+      document.getElementById('loginPassword').type = 'password';
+      document.getElementById('eyeIcon').innerHTML = EYE_OPEN_PATHS;
       openModal('loginModal');
       setTimeout(() => document.getElementById('loginUsername').focus(), 120);
     });
 
-    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderRoutes(); });
+    document.getElementById('searchInput').addEventListener('input', e => {
+      const val = e.target.value;
+      updateClearSearchButton();
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        state.activeUniqueCard = '';
+        state.search = val;
+        renderUniqueStats();
+        renderRoutes();
+      }, SEARCH_DEBOUNCE_MS);
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      clearTimeout(searchDebounceTimer);
+      const inp = document.getElementById('searchInput');
+      inp.value = '';
+      state.search = '';
+      updateClearSearchButton();
+      renderRoutes();
+      inp.focus();
+    });
+
     document.getElementById('sortSelect').addEventListener('change', e => { state.sortBy = e.target.value; renderRoutes(); });
     document.getElementById('viewGroupedBtn').addEventListener('click', () => { state.viewMode = 'grouped'; renderRoutes(); });
     document.getElementById('viewFlatBtn').addEventListener('click', () => { state.viewMode = 'flat'; renderRoutes(); });
     document.getElementById('resetFilterBtn').addEventListener('click', resetAllFilters);
 
+    const EYE_OPEN_PATHS = '<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+    const EYE_CLOSED_PATHS = '<path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/>';
+
     document.getElementById('togglePassBtn').addEventListener('click', () => {
       const inp = document.getElementById('loginPassword');
       const isPass = inp.type === 'password';
       inp.type = isPass ? 'text' : 'password';
-      document.getElementById('eyeIcon').innerHTML = isPass
-        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/>'
-        : '<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+      document.getElementById('eyeIcon').innerHTML = isPass ? EYE_CLOSED_PATHS : EYE_OPEN_PATHS;
     });
 
     document.getElementById('loginForm').addEventListener('submit', async e => {
       e.preventDefault();
+      if (state.isSubmitting) return;
+
       const errBox = document.getElementById('loginError');
       const btn = document.getElementById('loginSubmitBtn');
       errBox.classList.add('hidden');
+
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!username || !password) {
+        errBox.textContent = 'Username dan password wajib diisi.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (username.length > 64 || password.length > 128) {
+        errBox.textContent = 'Username atau password melebihi batas panjang karakter.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      let isRedirecting = false;
+      state.isSubmitting = true;
       setBtnLoading(btn, true, 'Memeriksa...', 'Masuk ke Admin');
 
       try {
-        const res = await apiLogin(
-          document.getElementById('loginUsername').value.trim(),
-          document.getElementById('loginPassword').value
-        );
+        const res = await apiLogin(username, password);
         if (!res.ok) {
           errBox.textContent = res.message || 'Login gagal.';
           errBox.classList.remove('hidden');
           return;
         }
-        localStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify({
-          token: res.token,
-          user: res.user,
-          expiresAt: res.expiresAt,
-          mode: IS_DEMO ? 'demo' : 'live'
-        }));
+
+        try {
+          localStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify({
+            token: res.token,
+            user: res.user,
+            expiresAt: res.expiresAt,
+            mode: IS_DEMO ? 'demo' : 'live'
+          }));
+        } catch (_) {
+          errBox.textContent = 'Browser memblokir penyimpanan sesi lokal (localStorage). Izinkan penyimpanan situs lalu coba lagi.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        isRedirecting = true;
+        setBtnLoading(btn, true, 'Membuka Panel...', 'Masuk ke Admin');
         showToast('Login berhasil. Membuka Panel Admin...', 'success');
         setTimeout(() => { window.location.href = 'admin.html'; }, 350);
       } catch (err) {
         errBox.textContent = 'Gagal terhubung ke server: ' + err.message;
         errBox.classList.remove('hidden');
       } finally {
-        setBtnLoading(btn, false, '', 'Masuk ke Admin');
+        state.isSubmitting = false;
+        if (!isRedirecting) setBtnLoading(btn, false, '', 'Masuk ke Admin');
+      }
+    });
+
+    /* =========================
+     * SINKRONISASI TAB & VISIBILITAS
+     * ========================= */
+
+    window.addEventListener('storage', e => {
+      if (e.key === null || e.key === STORAGE_AUTH_KEY) {
+        updateHeaderAuthButtons();
+      }
+      if (IS_DEMO && (e.key === null || e.key === STORAGE_ROUTES_KEY || e.key === STORAGE_META_KEY)) {
+        loadRoutes(false, true);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        updateHeaderAuthButtons();
+        updateLiveClock();
+        if (!IS_DEMO && state.lastFetchedAt && (Date.now() - state.lastFetchedAt) >= AUTO_REFRESH_MS) {
+          loadRoutes(false, true);
+        }
       }
     });
 
@@ -1760,11 +2079,17 @@
       updateHeaderAuthButtons();
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
+      if (!IS_DEMO) {
+        setInterval(() => {
+          if (document.visibilityState === 'visible') loadRoutes(false, true);
+        }, AUTO_REFRESH_MS);
+      }
 
       const params = new URLSearchParams(window.location.search);
       if (params.get('openLogin') === '1' && !checkExistingSession()) {
         window.history.replaceState({}, '', window.location.pathname);
         openModal('loginModal');
+        setTimeout(() => document.getElementById('loginUsername').focus(), 120);
       }
 
       await loadRoutes(false);
