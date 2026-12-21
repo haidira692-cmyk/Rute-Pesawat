@@ -58,6 +58,15 @@
       transform: translateY(0) scale(1);
       opacity: 1;
     }
+    @keyframes modalGuardShake {
+      0%, 100% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(0) scale(1.018); }
+      55% { transform: translateY(0) scale(0.992); }
+      80% { transform: translateY(0) scale(1.008); }
+    }
+    .modal-backdrop.show .modal-panel.modal-guard-shake {
+      animation: modalGuardShake 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -196,7 +205,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
           </svg>
           <input id="searchInput" type="search" maxlength="100"
-            placeholder="Cari rute (UPG, DPS), maskapai (Lion Air), atau no. penerbangan (JT-991)..."
+            placeholder="Cari rute (UPG, DPS), maskapai (Lion Air), jam (07:00), atau no. penerbangan (JT-991)..."
             class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition" />
           <button id="clearSearchBtn" type="button" aria-label="Hapus pencarian"
             class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition">
@@ -500,6 +509,7 @@
       todayName: '',
       lastClockMin: -1,
       lastDepartureSnapshotKey: '',
+      openDetailId: '',
       filterStatus: 'Semua',
       filterAirline: 'Semua',
       activeUniqueCard: '', // '' | 'dest' | 'airline'
@@ -627,14 +637,14 @@
         const depMin = parseTimeMinutes(r.time);
         if (depMin === 9999) return;
         todayFlights.push({ route: r, depMin });
-        if (depMin < nowMin) doneIds.add(r.id);
+        if (r.id && depMin < nowMin) doneIds.add(r.id);
       });
 
       todayFlights.sort((a, b) => a.depMin - b.depMin);
       const upcoming = todayFlights.filter(item => item.depMin >= nowMin);
       const nextMin = upcoming.length ? upcoming[0].depMin : null;
       const nextFlights = nextMin !== null ? upcoming.filter(item => item.depMin === nextMin) : [];
-      const nextIds = new Set(nextFlights.map(item => item.route.id));
+      const nextIds = new Set(nextFlights.map(item => item.route.id).filter(Boolean));
 
       let tomorrowFirst = null;
       if (!nextFlights.length) {
@@ -688,6 +698,18 @@
       });
     }
 
+    function syncOpenDetailModal(depCtx) {
+      if (!state.openDetailId) return;
+      const modal = document.getElementById('detailModal');
+      if (!modal || !modal.classList.contains('show')) return;
+      const openRoute = state.routes.find(x => x.id === state.openDetailId);
+      if (!openRoute) return;
+      const actionWrap = document.getElementById('detailActionWrap');
+      const inlineWrap = document.getElementById('detailDepInlineWrap');
+      if (actionWrap) actionWrap.innerHTML = buildActionFooter(openRoute, depCtx);
+      if (inlineWrap) inlineWrap.innerHTML = getDepartureInlineTag(openRoute, depCtx);
+    }
+
     function updateLiveClock() {
       const now = getServerAlignedNow();
       document.getElementById('liveClockDay').textContent = new Intl.DateTimeFormat('id-ID', {
@@ -719,6 +741,7 @@
             renderAirlineChips();
           }
           renderRoutes(depCtx);
+          syncOpenDetailModal(depCtx);
         } else {
           updateLiveCountdowns(depCtx.nowMin);
         }
@@ -1041,7 +1064,12 @@
 
     function closeModal(id, force = false) {
       if (!force && state.isSubmitting && id === 'loginModal') return;
-      document.getElementById(id)?.classList.remove('show');
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.querySelector('.modal-panel')?.classList.remove('modal-guard-shake');
+        modal.classList.remove('show');
+      }
+      if (id === 'detailModal') state.openDetailId = '';
       if (!document.querySelectorAll('.modal-backdrop.show').length) {
         document.body.classList.remove('overflow-hidden');
         if (lastFocusedEl && lastFocusedEl.isConnected) {
@@ -1054,8 +1082,33 @@
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
+    let modalPointerDownTarget = null;
     document.querySelectorAll('.modal-backdrop').forEach(bd => {
-      bd.addEventListener('click', e => { if (e.target === bd) closeModal(bd.id); });
+      const panel = bd.querySelector('.modal-panel');
+      if (panel) {
+        panel.addEventListener('animationend', e => {
+          if (e.animationName === 'modalGuardShake') {
+            panel.classList.remove('modal-guard-shake');
+          }
+        });
+      }
+      bd.addEventListener('pointerdown', e => {
+        modalPointerDownTarget = e.button === 0 ? e.target : null;
+      });
+      bd.addEventListener('pointercancel', () => {
+        modalPointerDownTarget = null;
+      });
+      bd.addEventListener('click', e => {
+        const isDirectBackdropClick = e.target === bd && modalPointerDownTarget === bd;
+        modalPointerDownTarget = null;
+        if (!isDirectBackdropClick) return;
+        // Pengaman aktif: klik di luar modal tidak menutup pop up
+        if (panel) {
+          panel.classList.remove('modal-guard-shake');
+          void panel.offsetWidth;
+          panel.classList.add('modal-guard-shake');
+        }
+      });
     });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
@@ -1272,6 +1325,7 @@
         renderFilterChips();
         renderAirlineChips();
         renderRoutes(depCtx);
+        syncOpenDetailModal(depCtx);
       }
     }
 
@@ -1283,7 +1337,7 @@
           if (String(r.airline || '').trim().toLowerCase() !== state.filterAirline) return false;
         }
         if (!q) return true;
-        const hay = `${r.origin} ${r.destination} ${r.via} ${r.airline} ${r.flight} ${r.days} ${r.nexttrip} ${r.status} ${r.statusNote}`.toLowerCase();
+        const hay = `${r.origin} ${r.destination} ${r.via} ${r.airline} ${r.flight} ${r.days} ${r.time} ${r.nexttrip} ${r.status} ${r.statusNote}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -1596,7 +1650,7 @@
       return parts.join('');
     }
 
-    function buildActionFooter(r) {
+    function buildActionFooter(r, depCtx = null) {
       const link = safeUrl(r.checkin);
       if (r.status === 'Tutup') return '';
       if (r.status === 'Dibatalkan') {
@@ -1614,17 +1668,34 @@
               class="block w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold text-center shadow-sm transition">Info &amp; Pesan Tiket</a>`
           : `<div class="w-full py-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 text-sm font-semibold text-center">Segera Beroperasi</div>`;
       }
-      return link
-        ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"
-            class="block w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold text-center shadow-sm transition">Check-in Online</a>`
-        : `<div class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-500 text-sm font-semibold text-center">Link Check-in Belum Tersedia</div>`;
+      if (!link) {
+        return `<div class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-500 text-sm font-semibold text-center">Link Check-in Belum Tersedia</div>`;
+      }
+
+      const isDeparted = Boolean(
+        r.id && depCtx && depCtx.doneIds && depCtx.doneIds.has(r.id)
+      );
+
+      if (isDeparted) {
+        return `<button type="button" disabled aria-disabled="true"
+            title="Waktu keberangkatan hari ini sudah terlewat"
+            class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-500 border border-slate-300/80 text-sm font-bold text-center cursor-not-allowed select-none inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Check-in Online</span>
+          </button>`;
+      }
+
+      return `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"
+          class="block w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold text-center shadow-sm transition">Check-in Online</a>`;
     }
 
     function getDepartureBadgeHtml(r, depCtx) {
       if (!operatesToday(r)) return '';
       const depMin = parseTimeMinutes(r.time);
 
-      if (depMin < 9999 && depCtx.doneIds.has(r.id)) {
+      if (depMin < 9999 && r.id && depCtx.doneIds.has(r.id)) {
         return `<span class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-800/80 backdrop-blur text-slate-200 text-[10.5px] font-semibold">
           <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -1632,7 +1703,7 @@
         </span>`;
       }
 
-      if (depMin < 9999 && depCtx.nextIds.has(r.id)) {
+      if (depMin < 9999 && r.id && depCtx.nextIds.has(r.id)) {
         const diff = depMin - depCtx.nowMin;
         const isUrgent = diff <= URGENT_DEPARTURE_MINUTES;
         const label = diff <= 0
@@ -1661,10 +1732,10 @@
       const depMin = parseTimeMinutes(r.time);
       if (depMin === 9999) return '';
 
-      if (depCtx.doneIds.has(r.id)) {
+      if (r.id && depCtx.doneIds.has(r.id)) {
         return `<span class="ml-1.5 inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-semibold align-middle">Sudah Terbang</span>`;
       }
-      if (depCtx.nextIds.has(r.id)) {
+      if (r.id && depCtx.nextIds.has(r.id)) {
         const diff = depMin - depCtx.nowMin;
         const cls = diff <= URGENT_DEPARTURE_MINUTES ? 'bg-amber-100 text-amber-800' : 'bg-brand-soft text-brand';
         return `<span data-dep-min="${depMin}" data-dep-mode="inline" class="ml-1.5 inline-block px-2 py-0.5 rounded-md ${cls} text-[11px] font-bold align-middle">${escapeHtml(formatCountdown(diff))}</span>`;
@@ -1676,11 +1747,11 @@
       const cfg = getStatusCfg(r.status);
       const routeTitle = `${r.origin} – ${r.destination}`;
       const imgSrc = safeImgPath(r.image) || createPlaneFallbackUri(r.airline, routeTitle);
-      const actionBtn = buildActionFooter(r);
+      const actionBtn = buildActionFooter(r, depCtx);
       const updatedText = r.updatedAt ? formatWitaDateTime(r.updatedAt, true) : '';
       const depBadge = getDepartureBadgeHtml(r, depCtx);
       const depInline = getDepartureInlineTag(r, depCtx);
-      const isDone = depCtx.doneIds.has(r.id);
+      const isDone = Boolean(r.id && depCtx.doneIds.has(r.id));
 
       return `
         <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col ${isDone ? 'opacity-90' : ''}">
@@ -1845,7 +1916,7 @@
       return groups.map(g => {
         const uniqueAirlines = new Set(g.items.map(x => String(x.airline || '').trim().toLowerCase()).filter(Boolean)).size;
         const statusCounts = g.items.reduce((acc, x) => { acc[x.status] = (acc[x.status] || 0) + 1; return acc; }, {});
-        const hasNext = g.items.some(x => depCtx.nextIds.has(x.id));
+        const hasNext = g.items.some(x => x.id && depCtx.nextIds.has(x.id));
         const isNextUrgent = hasNext && depCtx.nextMin !== null && (depCtx.nextMin - depCtx.nowMin) <= URGENT_DEPARTURE_MINUTES;
 
         const pills = Object.keys(statusCounts)
@@ -1878,6 +1949,7 @@
     function openDetailModal(id) {
       const r = state.routes.find(x => x.id === id);
       if (!r) return;
+      state.openDetailId = id;
       const cfg = getStatusCfg(r.status);
       const depCtx = computeDepartureContext(state.routes);
       const routeTitle = `${r.origin} – ${r.destination}`;
@@ -1910,11 +1982,11 @@
           </div>
           <div>
             <p class="text-[11px] font-bold uppercase text-slate-400">Waktu Berangkat</p>
-            <p class="font-semibold text-slate-800 mt-0.5">${escapeHtml(r.time)}${depInline}</p>
+            <p class="font-semibold text-slate-800 mt-0.5">${escapeHtml(r.time)}<span id="detailDepInlineWrap">${depInline}</span></p>
           </div>
         </div>
         ${buildStatusDetailLine(r)}
-        ${buildActionFooter(r)}
+        <div id="detailActionWrap">${buildActionFooter(r, depCtx)}</div>
         <p class="text-[11.5px] text-slate-400 text-center pt-1">Terakhir diperbarui: ${escapeHtml(updatedFull)}</p>
       `;
       openModal('detailModal');
